@@ -1,76 +1,174 @@
 <div align="center">
 
-<img src="./assets/banner.svg" alt="Buz Extensions — Official Zero-Trust Registry for Buz IDE" width="100%" />
+<img src="./docs/assets/banner.jpg" alt="Buz IDE — Native Rust Speed. Local-First AI. Zero Electron Bloat." width="100%" />
 
 <br />
 
-[![Zero-Trust SHA-256](https://img.shields.io/badge/Security-Zero--Trust%20SHA--256-10B981?style=flat-square)](./schema)
-[![Categories](https://img.shields.io/badge/Categories-Languages%20%7C%20Agents%20%7C%20Themes%20%7C%20Tools-38BDF8?style=flat-square)](#-extension-categories)
-[![Declarative Manifests](https://img.shields.io/badge/Format-Declarative%20JSON-A78BFA?style=flat-square)](./index.json)
-[![Node.js](https://img.shields.io/badge/Verify-Node%20%3E%3D18-F59E0B?style=flat-square)](#-for-contributors)
+[![Release](https://img.shields.io/badge/Version-v0.1.0%20Beta-2563EB?style=flat-square)](https://github.com/omaraldhafeeri/buz-ide/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square)](./LICENSE)
+[![Stack](https://img.shields.io/badge/Core-Tauri%20v2%20%2B%20Rust%20%2B%20CodeMirror%206-F59E0B?style=flat-square)](#-architecture--tech-stack)
+[![Platforms](https://img.shields.io/badge/OS-Windows%20%7C%20Linux%20%7C%20macOS-71717A?style=flat-square)](#-platform-support)
+[![Security](https://img.shields.io/badge/Security-Policy-6366F1?style=flat-square)](./SECURITY.md)
 
-**The official, Zero-Trust extension registry for [Buz IDE](https://github.com/omaraldhafeeri/buz-ide).**
+**A fast, lightweight, AI-native desktop IDE built with Rust, Tauri v2, and CodeMirror 6.**
 <br />
-Extend Buz IDE with sandboxed language toolchains, specialized AI agents, live-preview themes, and MCP tools — all installed safely in one click.
+Designed for developers who want native performance, local-first AI privacy, exact context telemetry, and clean modular tooling — without Electron's memory overhead.
 
-[Browse Registry (`index.json`)](./index.json) · [Why Buz Extensions](#-why-buz-extensions) · [Categories](#-extension-categories) · [Verify Locally](#-for-contributors)
+[Download Latest Release](https://github.com/omaraldhafeeri/buz-ide/releases) · [Why Buz IDE](#-why-buz-ide) · [Platform Support](#-platform-support) · [Windows SmartScreen Guide](#-windows-smartscreen-notice) · [Build from Source](#-develop--build-from-source)
 
 **Languages:** English · [العربية](./README.ar.md)
 
 </div>
 
-## What Is Buz Extensions?
+## Why Buz IDE?
 
-**Buz IDE** is designed to stay fast, focused, and lightweight at its core. **Buz Extensions** is the modular ecosystem that adapts Buz IDE to your exact stack — whether you are writing systems code, auditing a repo with AI agents, connecting external MCP servers, or customizing your workspace look.
+Most modern AI code editors fork Electron and Chromium, consuming hundreds of megabytes of RAM before you even open a file. **Buz IDE** takes a different path:
 
-Everything in this repository powers the built-in **Extensions Marketplace** inside Buz IDE and the online **Extensions Directory** on the Buz website, keeping discovery, installation, and updates seamlessly in sync.
+- **Native Rust Speed, Zero Electron Bloat** — Powered by **Tauri v2 + Rust** on the backend (104 native IPC commands) and **React + CodeMirror 6 + xterm.js** on the frontend for instant startup and a light memory footprint.
+- **Local-First & Multi-Provider AI** — Native **Ollama** integration (with live `/api/ps` VRAM context-window detection and exact `prompt_eval_count` telemetry) alongside **OpenRouter, OpenAI, Anthropic, Gemini, Groq, DeepSeek, and Custom OpenAI-compatible** endpoints. API keys stay strictly inside your **OS Keychain**.
+- **Exact Context Telemetry & 2-Tier Session Compaction** — Live speedometer context meter anchored to exact provider token counts (with cache-hit tracking), plus one-click structured compaction with optional focus notes and 1-click Undo.
+- **Full Developer Workflow Built In** — Integrated **LSP** code intelligence, **DAP** debugging (including C/C++ GDB terminal attach), **MCP** tool client, split editor, integrated terminal, Git diff & staging panel, and live preview.
+- **Zero-Trust Modular Extensions** — Install sandboxed language toolchains (Python, Rust, Go, Java, Node.js, C/C++), themes, AI agents, and MCP tool packs from [`buz-extensions`](https://github.com/omaraldhafeeri/buz-extensions) — every download is verified by **SHA-256** with zero install scripts.
+- **First-Class English & Arabic Support** — Full bilingual UI plus a dedicated **RTL Terminal Overlay** so Arabic text renders cleanly in the integrated terminal.
 
-## Why Buz Extensions?
+<div align="center">
+<img src="./docs/assets/buz-ide-preview.png" alt="Buz IDE Workspace Preview" width="100%" />
+</div>
 
-- **Deep Native Integration with Buz IDE** — Extensions plug directly into Buz IDE's core contracts (LSP intelligence, DAP debugging, AI Agent workflows, Theme engine, and MCP tool hosts) with zero manual wiring.
-- **Zero-Trust by Design** — Executable install scripts (`.sh`, `.ps1`, `.bat`, `.exe`) are strictly forbidden in this repository. Every package is a declarative `manifest.json` referencing official HTTPS upstream releases verified by **SHA-256** inside Buz IDE's sandboxed Rust installer.
-- **Clean, Isolated Toolchains** — Language runtimes install cleanly into `~/.buz-ide/toolchains/<id>` and integrate automatically with Buz IDE's terminal and debugger — never polluting your global system `PATH`.
-- **Curated & Automated** — Weekly automated checks track official upstream language releases and enforce strict schema and hash validation before any update lands.
+## Platform Support
 
-## Extension Categories
+We are transparent about what has been hands-on tested on real hardware versus compiled via CI:
 
-Buz Extensions is organized into four focused categories, each tailored to a core part of the developer workflow:
+| Platform | Architecture | Installer Formats | Status | Notes |
+| --- | --- | --- | --- | --- |
+| **Windows 11 / 10** | `x64` | `.exe` (NSIS), `.msi` | **Verified & Daily-Tested** | Primary development and testing target (WebView2). |
+| **Linux** | `x64` | `.AppImage`, `.deb`, `.rpm` | **Verified & CI-Tested** | Tested on Ubuntu (`ubuntu-22.04`) and Chromium E2E suites. |
+| **macOS** | Apple Silicon (`arm64`) & Intel (`x64`) | `.dmg`, `.app` | **CI-Built (Community Testing Needed)** | Native binaries are compiled automatically on GitHub Actions (`macos-latest`), but have not yet been hands-on tested on a physical Mac. Feedback and bug reports from macOS users are very welcome! |
 
-### 1. Languages
-Full, isolated language packs combining official runtimes, LSP code intelligence, and DAP debugging out of the box.
-- **Python** — Standalone CPython runtime with integrated language server and interactive debugging, ready in one click without touching system Python.
-- **Rust** — Official `rustup` + Cargo toolchain paired with `rust-analyzer` for fast diagnostics, completions, and Cargo workflow support.
+## Installation
 
-### 2. AI Agents
-Purpose-built AI agents that integrate natively into Buz IDE's workspace with clear permission scopes and structured workflows.
-- **Code Reviewer** — A focused read-only review agent that inspects diffs and source files for bugs, edge cases, and clean-code improvements.
-- **Security Checker** — A defensive audit agent (with specialized sub-agents) that scans codebases for OWASP risks, leaked secrets, and unsafe patterns.
+### Option 1: Terminal One-Liner (Quickest)
 
-### 3. Themes
-Hand-picked dark color schemes validated against Buz IDE's theme contract — complete with a **live IDE preview** right inside the marketplace before you install.
-- **Zinc Premium** — Signature dark zinc-graphite surfaces (`#141417`) with brushed silver accents and high-contrast syntax.
-- **Catppuccin Mocha** — Soothing pastel accents over warm dark surfaces for long coding sessions.
-- **Tokyo Night** — Crisp electric blues and soft violet highlights inspired by Tokyo's skyline at night.
+**Windows (PowerShell):**
+```powershell
+irm https://raw.githubusercontent.com/omaraldhafeeri/buz-ide/main/install.ps1 | iex
+```
 
-### 4. Tools
-Protocol packs and developer utilities that expand what Buz IDE and its AI agents can connect to.
-- **MCP Tools Pack** — A ready-to-use Model Context Protocol starter pack that connects Buz IDE's AI workspace to external tools and local workflows.
+**macOS & Linux (cURL):**
+```bash
+curl -fsSL https://raw.githubusercontent.com/omaraldhafeeri/buz-ide/main/install.sh | bash
+```
 
-> Looking for the full list of published extensions and versions? Open [`index.json`](./index.json) or browse directly inside **Buz IDE → Extensions**.
+### Option 2: Download Prebuilt Installer
 
-## How It Connects to Buz IDE
+1. Go to the **[GitHub Releases](https://github.com/omaraldhafeeri/buz-ide/releases)** page.
+2. Expand the **Assets** section under the latest release and download the installer for your OS:
+   - **Windows:** `Buz.IDE_0.1.0_x64-setup.exe` (recommended) or `Buz.IDE_0.1.0_x64_en-US.msi`
+   - **macOS:** `Buz.IDE_0.1.0_aarch64.dmg` (Apple Silicon) or `Buz.IDE_0.1.0_x64.dmg` (Intel)
+   - **Linux:** `Buz.IDE_0.1.0_amd64.AppImage`, `.deb`, or `.rpm`
+3. Run the installer and launch **Buz IDE**.
 
-1. **Discover** — Open the **Extensions** panel in Buz IDE to search by category, inspect permissions, and preview themes live.
-2. **Verify** — Buz IDE downloads only from official HTTPS upstream URLs declared in `manifest.json` and checks every SHA-256 digest before extraction.
-3. **Activate** — Runtimes, LSP/DAP servers, AI agents, themes, and MCP tools wire themselves into your workspace automatically.
+### Windows SmartScreen Notice
 
-## For Contributors
+Because Buz IDE is an independent open-source Beta (`v0.1.0`) and does not yet have a paid Windows Authenticode EV certificate, **Microsoft Defender SmartScreen** will display a *"Windows protected your PC"* prompt the first time you run the installer.
 
-This registry runs with zero external npm dependencies (Node.js `>= 18`). Before opening a pull request, run the full schema, Zero-Trust policy, and index verification suite:
+#### Windows 11
+| Step 1 — Click **`More info`** | Step 2 — Click **`Run anyway`** |
+| :---: | :---: |
+| <img src="./docs/assets/smartscreen-win11-step1.png" alt="Windows 11 SmartScreen Step 1: Click More info" width="380" /> | <img src="./docs/assets/smartscreen-win11-step2.png" alt="Windows 11 SmartScreen Step 2: Click Run anyway" width="380" /> |
+
+#### Windows 10
+| Step 1 — Click **`More info`** | Step 2 — Click **`Run anyway`** |
+| :---: | :---: |
+| <img src="./docs/assets/smartscreen-win10-step1.png" alt="Windows 10 SmartScreen Step 1: Click More info" width="380" /> | <img src="./docs/assets/smartscreen-win10-step2.png" alt="Windows 10 SmartScreen Step 2: Click Run anyway" width="380" /> |
+
+**Verify before you run:** Every official release installer is compiled automatically on **GitHub Actions** directly from this public repository. You can verify the file's SHA-256 hash in PowerShell before running it:
+
+```powershell
+Get-FileHash .\Buz.IDE_0.1.0_x64-setup.exe -Algorithm SHA256
+```
+
+You can also inspect the entire codebase or build the binary yourself locally in minutes using the steps below.
+
+## Develop & Build from Source
+
+### Prerequisites
+
+- **Node.js** `>= 20` and `npm`
+- **Rust** stable toolchain (`rustup`, `cargo`)
+- **Platform WebView dependencies:**
+  - **Windows:** Microsoft Edge WebView2 (pre-installed on Windows 11) + Visual Studio C++ Build Tools
+  - **Linux (Ubuntu/Debian):** `sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libappindicator3-dev librsvg2-dev patchelf`
+  - **macOS:** Xcode Command Line Tools (`xcode-select --install`)
+
+### 1. Clone & Install Dependencies
 
 ```bash
-npm run verify
+git clone https://github.com/omaraldhafeeri/buz-ide.git
+cd buz-ide/development
+npm install
 ```
+
+### 2. Run in Development Mode
+
+```bash
+# Launch the full native desktop app (Tauri + Vite HMR)
+npm run tauri dev
+
+# Or run the frontend UI standalone in browser preview
+npm run dev
+```
+
+### 3. Run Tests & Type Checks
+
+```bash
+# TypeScript typecheck
+npm run typecheck
+
+# Full frontend unit & component test suite (Vitest)
+npm test
+
+# Rust backend unit tests (without mutating Cargo.lock)
+cd src-tauri
+cargo test --locked
+```
+
+### 4. Build Production Installer
+
+```bash
+# From buz-ide/development:
+
+# Windows NSIS installer (.exe)
+npm run tauri build -- --bundles nsis
+
+# Default platform bundles (Windows .exe/.msi, Linux .AppImage/.deb, macOS .dmg/.app)
+npm run tauri build
+```
+
+Compiled installers are output under `development/src-tauri/target/release/bundle/`.
+
+## Architecture & Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| **Desktop Shell & Backend** | Rust · Tauri v2 (`26` modules, `104` IPC commands) |
+| **Editor & Terminal** | CodeMirror 6 · xterm.js (`portable-pty`) |
+| **Frontend UI & State** | React 18 · TypeScript · Tailwind CSS · Radix UI · Zustand |
+| **Protocols** | LSP (Language Server) · DAP (Debug Adapter) · MCP (Model Context Protocol) |
+| **AI Providers** | Ollama (Native) · OpenRouter · OpenAI · Anthropic · Gemini · Groq · DeepSeek · Custom |
+
+## Buz Ecosystem
+
+| Repository | Purpose |
+| --- | --- |
+| **[`buz-ide`](https://github.com/omaraldhafeeri/buz-ide)** | Core desktop IDE & terminal install scripts (this repository) |
+| **[`buz-extensions`](https://github.com/omaraldhafeeri/buz-extensions)** | Official Zero-Trust SHA-256 registry for language packs, themes, agents, and MCP tools |
+| **[`buz-website`](https://github.com/omaraldhafeeri/buz-website)** | Official website, live GitHub Releases downloads, theme preview, and extensions directory |
+
+## Security & License
+
+- **Security:** Found a vulnerability? Please report it privately via [SECURITY.md](./SECURITY.md).
+- **License:** Released under the **[MIT License](./LICENSE)**.
 
 ## Languages
 
