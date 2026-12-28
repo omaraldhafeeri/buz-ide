@@ -346,12 +346,13 @@ function EditorSlot() {
   const isSplit = splitDirection !== "none";
   const groupDirection = splitDirection === "vertical" ? "vertical" : "horizontal";
   return (
-    <ResizablePanelGroup direction={groupDirection} className="h-full">
+    <ResizablePanelGroup direction={groupDirection} className="h-full min-h-0 min-w-0">
       <ResizablePanel
         id="editor-group-primary"
         order={1}
         defaultSize={isSplit ? 50 : 100}
         minSize={20}
+        className="min-h-0 min-w-0 overflow-hidden"
       >
         <EditorGroupPane group="primary" />
       </ResizablePanel>
@@ -363,6 +364,7 @@ function EditorSlot() {
             order={2}
             defaultSize={50}
             minSize={20}
+            className="min-h-0 min-w-0 overflow-hidden"
           >
             <EditorGroupPane group="secondary" />
           </ResizablePanel>
@@ -382,12 +384,12 @@ function EditorArea() {
     return <LivePreviewPanel />;
   }
   return (
-    <ResizablePanelGroup direction="horizontal" className="h-full">
-      <ResizablePanel id="editor-code-pane" order={1} defaultSize={50} minSize={25}>
+    <ResizablePanelGroup direction="horizontal" className="h-full min-h-0 min-w-0">
+      <ResizablePanel id="editor-code-pane" order={1} defaultSize={50} minSize={25} className="min-h-0 min-w-0 overflow-hidden">
         <EditorSlot />
       </ResizablePanel>
       <ResizableHandle withHandle />
-      <ResizablePanel id="editor-preview-pane" order={2} defaultSize={50} minSize={22}>
+      <ResizablePanel id="editor-preview-pane" order={2} defaultSize={50} minSize={22} className="min-h-0 min-w-0 overflow-hidden">
         <LivePreviewPanel />
       </ResizablePanel>
     </ResizablePanelGroup>
@@ -479,32 +481,32 @@ export function WorkspaceLayout() {
           <DebugToolbar />
           <div className="flex-1 overflow-hidden">
           {showTerminal && terminalPos === "bottom" ? (
-            <ResizablePanelGroup direction="vertical" className="h-full">
-              <ResizablePanel id="editor-main" order={1} defaultSize={70} minSize={30}>
+            <ResizablePanelGroup direction="vertical" className="h-full min-h-0 min-w-0">
+              <ResizablePanel id="editor-main" order={1} defaultSize={70} minSize={30} className="min-h-0 min-w-0 overflow-hidden">
                 <EditorArea />
               </ResizablePanel>
               <ResizableHandle withHandle />
-              <ResizablePanel id="terminal-bottom" order={2} defaultSize={30} minSize={15}>
+              <ResizablePanel id="terminal-bottom" order={2} defaultSize={30} minSize={15} className="min-h-0 min-w-0 overflow-hidden">
                 <TerminalPanel />
               </ResizablePanel>
             </ResizablePanelGroup>
           ) : showTerminal && (terminalPos === "left" || terminalPos === "right") ? (
-            <ResizablePanelGroup direction="horizontal" className="h-full">
+            <ResizablePanelGroup direction="horizontal" className="h-full min-h-0 min-w-0">
               {terminalPos === "left" && (
                 <>
-                  <ResizablePanel id="terminal-left" order={1} defaultSize={35} minSize={20}>
+                  <ResizablePanel id="terminal-left" order={1} defaultSize={35} minSize={20} className="min-h-0 min-w-0 overflow-hidden">
                     <TerminalPanel />
                   </ResizablePanel>
                   <ResizableHandle withHandle />
                 </>
               )}
-              <ResizablePanel id="editor-side" order={2} defaultSize={65} minSize={30}>
+              <ResizablePanel id="editor-side" order={2} defaultSize={65} minSize={30} className="min-h-0 min-w-0 overflow-hidden">
                 <EditorArea />
               </ResizablePanel>
               {terminalPos === "right" && (
                 <>
                   <ResizableHandle withHandle />
-                  <ResizablePanel id="terminal-right" order={3} defaultSize={35} minSize={20}>
+                  <ResizablePanel id="terminal-right" order={3} defaultSize={35} minSize={20} className="min-h-0 min-w-0 overflow-hidden">
                     <TerminalPanel />
                   </ResizablePanel>
                 </>

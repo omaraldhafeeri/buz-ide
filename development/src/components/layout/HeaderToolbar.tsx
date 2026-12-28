@@ -42,7 +42,6 @@ import { useEffect } from "react";
 import { GitFork, Plug } from "lucide-react";
 import { PluginToolbarSlot } from "@/components/extensions/PluginContributionSlots";
 import { useRepoIndexStore } from "@/store/repoIndexStore";
-import { SmartContextModal } from "@/components/workspace/SmartContextModal";
 
 export function HeaderToolbar() {
   const { config, configPath, initConfig, openSettings, zoomEditorIn, zoomEditorOut, resetEditorZoom, zoomUiIn, zoomUiOut, resetUiZoom } = useConfigStore();
@@ -148,7 +147,7 @@ export function HeaderToolbar() {
     <header className="buz-header-container flex h-10 min-w-0 shrink-0 items-center justify-between gap-1.5 overflow-hidden border-b border-border bg-background px-2 select-none">
       {/* Left: Brand + Menubar */}
       <div className="flex min-w-0 shrink-0 items-center gap-1">
-        <span className="shrink-0 whitespace-nowrap px-1.5 text-xs font-semibold tracking-tight text-foreground">
+        <span className="buz-header-brand shrink-0 whitespace-nowrap px-1.5 text-xs font-semibold tracking-tight text-foreground">
           Buz IDE
         </span>
 
@@ -505,7 +504,7 @@ export function HeaderToolbar() {
                 <Button
                   size="icon"
                   variant={showTerminal ? "secondary" : "ghost"}
-                  className="h-7 w-7"
+                  className="h-7 w-7 shrink-0"
                   onClick={toggleTerminal}
                 >
                   <Terminal className="h-3.5 w-3.5" />
@@ -521,7 +520,7 @@ export function HeaderToolbar() {
                 <Button
                   size="icon"
                   variant={showExplorer ? "secondary" : "ghost"}
-                  className="h-7 w-7"
+                  className="h-7 w-7 shrink-0"
                   onClick={toggleExplorer}
                 >
                   <PanelLeft className="h-3.5 w-3.5" />
@@ -535,7 +534,7 @@ export function HeaderToolbar() {
                 <Button
                   size="icon"
                   variant={showAgentPanel ? "secondary" : "ghost"}
-                  className="h-7 w-7"
+                  className="h-7 w-7 shrink-0"
                   onClick={toggleAgentPanel}
                 >
                   <PanelRight className="h-3.5 w-3.5" />
@@ -581,7 +580,7 @@ export function HeaderToolbar() {
               type="button"
               data-testid="header-mcp-btn"
               onClick={() => openSettings("mcp")}
-              className={`flex h-7 items-center gap-1.5 rounded-md border px-2 text-[11px] font-medium transition-colors ${
+              className={`flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-2 text-[11px] font-medium transition-colors ${
                 mcpToolCount > 0
                   ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/15"
                   : "border-border bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -599,10 +598,7 @@ export function HeaderToolbar() {
         </Tooltip>
 
         <PluginToolbarSlot location="header-right" />
-
-
       </div>
-      <SmartContextModal />
     </header>
   );
 }

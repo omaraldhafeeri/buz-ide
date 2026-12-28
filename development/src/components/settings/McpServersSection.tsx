@@ -134,15 +134,15 @@ export function McpServersSection() {
       {/* Header summary */}
       <div className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-border bg-muted/20 p-4">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <Plug className="h-4 w-4 text-foreground" />
+          <div className="flex flex-wrap items-center gap-2">
+            <Plug className="h-4 w-4 shrink-0 text-foreground" />
             <h3 className="text-sm font-semibold text-foreground">
               MCP Servers (Model Context Protocol)
             </h3>
             <Badge
               variant="outline"
               data-testid="mcp-total-tools-badge"
-              className="h-5 px-2 font-mono text-[10px]"
+              className="h-5 shrink-0 px-2 font-mono text-[10px]"
             >
               {totalConnectedTools} active tool{totalConnectedTools === 1 ? "" : "s"}
             </Badge>
@@ -353,7 +353,7 @@ export function McpServersSection() {
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 p-3.5">
                   <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="text-xs font-semibold text-foreground">
                         {srv.name}
                       </span>
@@ -477,8 +477,8 @@ export function McpServersSection() {
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5">
-                                <Wrench className="h-3 w-3 text-emerald-500" />
-                                <code className="font-mono text-[11px] font-semibold text-foreground">
+                                <Wrench className="h-3 w-3 shrink-0 text-emerald-500" />
+                                <code className="break-all font-mono text-[11px] font-semibold text-foreground">
                                   mcp__{srv.id.replace(/-/g, "_")}__{tool.name}
                                 </code>
                               </div>

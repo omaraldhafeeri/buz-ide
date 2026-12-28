@@ -612,8 +612,8 @@ export function AiProvidersManager({ llm, onChangeLlm }: AiProvidersManagerProps
             if (e.target === e.currentTarget && !dialog.saving) setDialog(null);
           }}
         >
-          <div className="w-full max-w-md overflow-hidden rounded-xl border border-border bg-popover text-foreground shadow-2xl">
-            <div className="flex items-center justify-between border-b border-border px-4 py-3">
+          <div className="flex max-h-[88vh] w-full max-w-md flex-col overflow-hidden rounded-xl border border-border bg-popover text-foreground shadow-2xl">
+            <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
               <div className="flex items-center gap-2">
                 <ProviderIcon preset={dialog.preset} className="h-4 w-4" />
                 <h3 className="text-xs font-semibold text-foreground">
@@ -630,7 +630,7 @@ export function AiProvidersManager({ llm, onChangeLlm }: AiProvidersManagerProps
               </button>
             </div>
 
-            <div className="space-y-4 p-4">
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
               {/* Preset grid (custom dark pills — zero white native select!) */}
               <div className="space-y-1.5">
                 <label className="text-[11px] font-medium text-muted-foreground">
@@ -728,7 +728,7 @@ export function AiProvidersManager({ llm, onChangeLlm }: AiProvidersManagerProps
               )}
             </div>
 
-            <div className="flex items-center justify-end gap-2 border-t border-border px-4 py-3">
+            <div className="flex shrink-0 items-center justify-end gap-2 border-t border-border px-4 py-3">
               <Button
                 type="button"
                 variant="ghost"

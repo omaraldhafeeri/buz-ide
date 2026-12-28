@@ -222,14 +222,15 @@ export function AtomicTodoPanel() {
                       : "border-border bg-background"
                   }`}
                 >
-                  <div className="flex items-center gap-2 py-1.5">
+                  <div className="flex min-w-0 items-center gap-2 py-1.5">
                     <Checkbox
                       checked={isDone}
                       onCheckedChange={() => toggleTaskDone(task.id)}
+                      className="shrink-0"
                     />
-                    <AccordionTrigger className="flex-1 py-0.5 text-left text-xs font-medium hover:no-underline">
+                    <AccordionTrigger className="min-w-0 flex-1 py-0.5 text-left text-xs font-medium hover:no-underline">
                       <span
-                        className={`flex-1 truncate ${
+                        className={`min-w-0 flex-1 truncate ${
                           isDone ? "line-through text-muted-foreground" : "text-foreground"
                         }`}
                       >
@@ -237,12 +238,12 @@ export function AtomicTodoPanel() {
                       </span>
                     </AccordionTrigger>
                     {isActive && (
-                      <Badge variant="default" className="h-4 px-1.5 text-[9px]">
+                      <Badge variant="default" className="h-4 shrink-0 px-1.5 text-[9px]">
                         Active
                       </Badge>
                     )}
                     {task.splitCount > 0 && (
-                      <Badge variant="outline" className="h-4 px-1.5 text-[9px]">
+                      <Badge variant="outline" className="h-4 shrink-0 px-1.5 text-[9px]">
                         Split {task.splitCount}/{maxSplits}
                       </Badge>
                     )}

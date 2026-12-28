@@ -257,13 +257,13 @@ function ExtensionRow({
               </div>
             </div>
           ) : (
-            <div className="mt-2 flex items-center justify-between gap-2">
-              <span className="font-mono text-[10px] text-muted-foreground/80">
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+              <span className="shrink-0 font-mono text-[10px] text-muted-foreground/80">
                 v{ext.version}
               </span>
 
               <div
-                className="flex items-center gap-1"
+                className="flex shrink-0 items-center gap-1"
                 onClick={(e) => e.stopPropagation()}
                 onDoubleClick={(e) => e.stopPropagation()}
               >
@@ -645,11 +645,11 @@ export function ExtensionsPanel() {
           data-testid="custom-plugin-installer"
           className="border-b border-border/60 bg-secondary/30 p-2.5 space-y-2"
         >
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-1.5">
             <span className="text-[11px] font-semibold text-foreground">
               Install UI Plug-in (JSON)
             </span>
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
                 data-testid="load-sample-plugin-btn"
@@ -751,19 +751,19 @@ export function ExtensionsPanel() {
       {/* Search & Category Filter Pills */}
       <div className="space-y-2 border-b border-border/60 p-2">
         <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute top-1/2 start-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
             data-testid="marketplace-search-input"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search Extensions in Marketplace..."
-            className="h-7 bg-secondary/40 pl-8 pr-7 text-xs placeholder:text-muted-foreground/70"
+            className="h-7 bg-secondary/40 ps-8 pe-7 text-xs placeholder:text-muted-foreground/70"
           />
           {hasActiveSearch && (
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              className="absolute top-1/2 end-2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
               title="Clear search"
             >
               <X className="h-3 w-3" />

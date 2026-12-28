@@ -74,16 +74,16 @@ export function GitDiffTab({ relPath, staged }: GitDiffTabProps) {
   };
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-background">
+    <div className="flex h-full min-w-0 flex-col overflow-hidden bg-background">
       {/* Diff Header */}
-      <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-border/60 bg-card/40 px-3">
+      <div className="buz-diff-header flex h-10 min-w-0 shrink-0 items-center justify-between gap-2 overflow-hidden border-b border-border/60 bg-card/40 px-3">
         <div className="flex min-w-0 items-center gap-2">
           <FileTypeIcon fileName={fileName} className="h-4 w-4 shrink-0" />
-          <span className="truncate font-mono text-xs text-foreground">
+          <span className="truncate font-mono text-xs text-foreground" title={relPath}>
             {relPath}
           </span>
           <span
-            className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${
+            className={`buz-diff-badge shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium ${
               staged
                 ? "bg-emerald-500/15 text-emerald-400"
                 : "bg-amber-500/15 text-amber-400"
@@ -103,35 +103,37 @@ export function GitDiffTab({ relPath, staged }: GitDiffTabProps) {
           <Button
             size="sm"
             variant="secondary"
-            className="h-7 gap-1 px-2 text-xs"
+            className="h-7 shrink-0 gap-1 px-2 text-xs"
             onClick={() => void handleToggleStage()}
+            title={staged ? "Unstage" : "Stage"}
           >
             {staged ? (
               <>
                 <Minus className="h-3.5 w-3.5" />
-                <span>Unstage</span>
+                <span className="buz-diff-action-label">Unstage</span>
               </>
             ) : (
               <>
                 <Plus className="h-3.5 w-3.5" />
-                <span>Stage</span>
+                <span className="buz-diff-action-label">Stage</span>
               </>
             )}
           </Button>
           <Button
             size="sm"
             variant="ghost"
-            className="h-7 gap-1 px-2 text-xs"
+            className="h-7 shrink-0 gap-1 px-2 text-xs"
             disabled={isDeletedFile}
             onClick={handleOpenFile}
+            title="Open File"
           >
             <FileCode2 className="h-3.5 w-3.5" />
-            <span>Open File</span>
+            <span className="buz-diff-action-label">Open File</span>
           </Button>
           <Button
             size="icon"
             variant="ghost"
-            className="h-7 w-7"
+            className="h-7 w-7 shrink-0"
             onClick={() => void loadDiff()}
             title="Refresh Diff"
           >

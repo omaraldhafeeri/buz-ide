@@ -99,10 +99,10 @@ export function ExtensionDetailsTab({
     <ScrollArea className="h-full bg-background">
       <div
         data-testid="extension-details-tab"
-        className="mx-auto max-w-4xl px-8 py-6 text-foreground"
+        className="buz-ext-details-container mx-auto max-w-4xl py-6 text-foreground"
       >
         {/* Top VS Code-style Header */}
-        <div className="flex items-start gap-5 border-b border-border/60 pb-6">
+        <div className="flex flex-wrap items-start gap-4 border-b border-border/60 pb-6 sm:flex-nowrap sm:gap-5">
           <LanguageIcon id={ext.id} size="lg" />
 
           <div className="min-w-0 flex-1">
@@ -310,7 +310,7 @@ export function ExtensionDetailsTab({
         </div>
 
         {/* Sub-Navigation Tabs */}
-        <div className="mt-4 flex items-center gap-6 border-b border-border/60 text-xs">
+        <div className="mt-4 flex items-center gap-5 overflow-x-auto no-scrollbar border-b border-border/60 text-xs">
           {(
             [
               { id: "details", label: "Details" },
@@ -330,7 +330,7 @@ export function ExtensionDetailsTab({
               type="button"
               data-testid={`extension-subtab-${item.id}`}
               onClick={() => handleSelectSection(item.id)}
-              className={`border-b-2 pb-2.5 font-medium transition-colors ${
+              className={`shrink-0 whitespace-nowrap border-b-2 pb-2.5 font-medium transition-colors ${
                 section === item.id
                   ? "border-foreground text-foreground"
                   : "border-transparent text-muted-foreground hover:text-foreground"
@@ -342,7 +342,7 @@ export function ExtensionDetailsTab({
         </div>
 
         {/* Main Content + Right More Info Sidebar */}
-        <div className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-[1fr_220px]">
+        <div className="buz-ext-details-grid mt-6 grid gap-6">
           <div className="min-w-0 space-y-5">
             {section === "details" && (
               <>
@@ -619,7 +619,7 @@ export function ExtensionDetailsTab({
           </div>
 
           {/* Compact Right Column: More Info */}
-          <aside className="space-y-4 border-t border-border/60 pt-4 text-xs md:border-t-0 md:border-l md:pt-0 md:pl-6">
+          <aside className="buz-ext-details-aside min-w-0 space-y-4 border-border/60 text-xs">
             <div>
               <h3 className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                 More Info

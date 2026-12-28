@@ -501,9 +501,9 @@ export function TerminalPanel() {
   };
 
   return (
-    <div className="flex h-full flex-col bg-background">
-      <div className="flex h-8 shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-2 select-none">
-        <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
+    <div className="flex h-full min-w-0 flex-col overflow-hidden bg-background">
+      <div className="buz-terminal-header flex h-8 min-w-0 shrink-0 items-center justify-between gap-2 overflow-hidden border-b border-border bg-background px-2 select-none">
+        <div className="no-scrollbar flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
           {tabs.map((tab) => {
             const isActive = tab.id === activeTabId;
             const isEditing = editingTabId === tab.id;
@@ -576,7 +576,7 @@ export function TerminalPanel() {
         <div className="flex shrink-0 items-center gap-1">
           <Badge
             variant="outline"
-            className="buz-term-badge hidden h-5 shrink-0 font-mono text-[10px] text-muted-foreground sm:inline-flex"
+            className="buz-term-badge inline-flex h-5 shrink-0 font-mono text-[10px] text-muted-foreground"
           >
             UTF-8 · RTL
           </Badge>

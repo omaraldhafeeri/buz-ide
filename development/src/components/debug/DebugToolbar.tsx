@@ -132,9 +132,9 @@ export function DebugToolbar() {
   return (
     <div
       data-testid="dap-debug-toolbar"
-      className="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-border bg-card/90 px-3 text-xs select-none"
+      className="buz-debug-toolbar flex h-9 min-w-0 shrink-0 items-center justify-between gap-2 overflow-hidden border-b border-border bg-card/90 px-3 text-xs select-none"
     >
-      <div className="flex items-center gap-2 min-w-0">
+      <div className="flex min-w-0 flex-1 items-center gap-2">
         <span
           className={`inline-flex h-2 w-2 shrink-0 rounded-full ${
             isPaused
@@ -145,7 +145,7 @@ export function DebugToolbar() {
           }`}
         />
         <Bug className="h-3.5 w-3.5 shrink-0 text-amber-500" />
-        <span className="font-medium text-foreground truncate">
+        <span className="min-w-0 truncate font-medium text-foreground">
           {isPaused
             ? `Paused (${stopReason ?? "step"}) · ${fileName}${activeLine ? `:L${activeLine}` : ""}`
             : status === "launching"
@@ -153,13 +153,13 @@ export function DebugToolbar() {
               : `Running · ${fileName}`}
         </span>
         {adapterLabel && (
-          <span className="hidden md:inline-flex rounded border border-border bg-secondary/70 px-1.5 py-0.5 text-[10px] text-muted-foreground">
+          <span className="buz-debug-adapter inline-flex max-w-[140px] shrink-0 truncate rounded border border-border bg-secondary/70 px-1.5 py-0.5 text-[10px] text-muted-foreground">
             {adapterLabel}
           </span>
         )}
       </div>
 
-      <div className="flex items-center gap-1">
+      <div className="flex shrink-0 items-center gap-1">
         {status === "running" ? (
           <Tooltip>
             <TooltipTrigger asChild>
@@ -168,10 +168,10 @@ export function DebugToolbar() {
                 variant="secondary"
                 data-testid="dap-btn-pause"
                 onClick={() => void sendControl("pause")}
-                className="h-6 gap-1 px-2 text-[11px]"
+                className="h-6 shrink-0 gap-1 px-2 text-[11px]"
               >
-                <Pause className="h-3 w-3 text-amber-500" />
-                <span>Pause</span>
+                <Pause className="h-3 w-3 shrink-0 text-amber-500" />
+                <span className="buz-debug-label">Pause</span>
               </Button>
             </TooltipTrigger>
             <TooltipContent>Pause execution (F6)</TooltipContent>
@@ -185,10 +185,10 @@ export function DebugToolbar() {
                 data-testid="dap-btn-continue"
                 disabled={!isPaused}
                 onClick={() => void sendControl("continue")}
-                className="h-6 gap-1 px-2 text-[11px]"
+                className="h-6 shrink-0 gap-1 px-2 text-[11px]"
               >
-                <Play className="h-3 w-3 text-emerald-500" />
-                <span>Continue</span>
+                <Play className="h-3 w-3 shrink-0 text-emerald-500" />
+                <span className="buz-debug-label">Continue</span>
               </Button>
             </TooltipTrigger>
             <TooltipContent>Continue (F5)</TooltipContent>
@@ -203,7 +203,7 @@ export function DebugToolbar() {
               data-testid="dap-btn-step-over"
               disabled={!isPaused}
               onClick={() => void sendControl("next")}
-              className="h-6 w-6"
+              className="h-6 w-6 shrink-0"
               aria-label="Step Over"
             >
               <ArrowRight className="h-3.5 w-3.5" />
@@ -220,7 +220,7 @@ export function DebugToolbar() {
               data-testid="dap-btn-step-into"
               disabled={!isPaused}
               onClick={() => void sendControl("stepIn")}
-              className="h-6 w-6"
+              className="h-6 w-6 shrink-0"
               aria-label="Step Into"
             >
               <ArrowDownToLine className="h-3.5 w-3.5" />
@@ -237,7 +237,7 @@ export function DebugToolbar() {
               data-testid="dap-btn-step-out"
               disabled={!isPaused}
               onClick={() => void sendControl("stepOut")}
-              className="h-6 w-6"
+              className="h-6 w-6 shrink-0"
               aria-label="Step Out"
             >
               <ArrowUpFromLine className="h-3.5 w-3.5" />
@@ -253,7 +253,7 @@ export function DebugToolbar() {
               variant="ghost"
               data-testid="dap-btn-restart"
               onClick={() => void handleRestart()}
-              className="h-6 w-6"
+              className="h-6 w-6 shrink-0"
               aria-label="Restart Debugging"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -269,7 +269,7 @@ export function DebugToolbar() {
               variant="ghost"
               data-testid="dap-btn-stop"
               onClick={() => void sendControl("stop")}
-              className="h-6 w-6 text-destructive hover:text-destructive"
+              className="h-6 w-6 shrink-0 text-destructive hover:text-destructive"
               aria-label="Stop Debugging"
             >
               <Square className="h-3.5 w-3.5 fill-current" />
@@ -278,7 +278,7 @@ export function DebugToolbar() {
           <TooltipContent>Stop Debugging (Shift+F5)</TooltipContent>
         </Tooltip>
 
-        <span className="mx-0.5 h-4 w-px bg-border/70" />
+        <span className="mx-0.5 h-4 w-px shrink-0 bg-border/70" />
 
         <Tooltip>
           <TooltipTrigger asChild>
@@ -288,10 +288,10 @@ export function DebugToolbar() {
               data-testid="dap-btn-ask-buz"
               disabled={!isPaused}
               onClick={() => void handleAskBuzWhy()}
-              className="h-6 gap-1 border border-amber-500/30 bg-amber-500/10 px-2 text-[11px] text-amber-500 hover:bg-amber-500/20"
+              className="h-6 shrink-0 gap-1 border border-amber-500/30 bg-amber-500/10 px-2 text-[11px] text-amber-500 hover:bg-amber-500/20"
             >
-              <Sparkles className="h-3 w-3" />
-              <span>Ask Buz Why</span>
+              <Sparkles className="h-3 w-3 shrink-0" />
+              <span className="buz-debug-label">Ask Buz Why</span>
             </Button>
           </TooltipTrigger>
           <TooltipContent>

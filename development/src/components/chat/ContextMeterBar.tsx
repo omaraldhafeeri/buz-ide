@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Cpu, Database, Folder, Layers, MessageSquare, Wrench } from "lucide-react";
 import {
   formatTokenCount,
   type CompactionStats,
   type ContextMetrics,
 } from "@/lib/contextCompaction";
+import { computePopoverPosition, type ViewportPopoverStyle } from "@/lib/popoverPosition";
 
 interface ContextMeterBarProps {
   metrics: ContextMetrics;
@@ -108,27 +110,35 @@ export function ContextMeterBar({
 }: ContextMeterBarProps) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [focusNote, setFocusNote] = useState("");
-  const [popoverCoords, setPopoverCoords] = useState<{ bottom: number; right: number } | null>(null);
+  const [popoverStyle, setPopoverStyle] = useState<ViewportPopoverStyle | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
   const toggleRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     if (!detailsOpen) return;
     const updatePosition = () => {
       const rect = toggleRef.current?.getBoundingClientRect();
-      if (!rect || (rect.width === 0 && rect.height === 0)) {
-        setPopoverCoords(null);
-        return;
-      }
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const rightOffset = Math.max(8, Math.min(vw - 220, vw - rect.right));
-      const bottomOffset = Math.max(8, vh - rect.top + 6);
-      setPopoverCoords({ bottom: bottomOffset, right: rightOffset });
+      if (!rect) return;
+      setPopoverStyle(
+        computePopoverPosition({
+          anchorRect: rect,
+          viewportWidth: window.innerWidth,
+          viewportHeight: window.innerHeight,
+          popoverWidth: 236,
+          preferredSide: "up",
+          preferredAlign: "end",
+          maxHeightCap: 380,
+        })
+      );
     };
     updatePosition();
     const onOutside = (e: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        !containerRef.current?.contains(target) &&
+        !panelRef.current?.contains(target)
+      ) {
         setDetailsOpen(false);
       }
     };
@@ -240,21 +250,17 @@ export function ContextMeterBar({
       </button>
 
       {/* Compact, Clean Click-Only Context Details Popover */}
-      {detailsOpen && (
-        <div
-          data-testid="context-breakdown-panel"
-          role="dialog"
-          aria-label={isArabicUi ? "تفاصيل السياق" : "Context Details"}
-          dir={isArabicUi ? "rtl" : "ltr"}
-          style={
-            popoverCoords
-              ? { bottom: `${popoverCoords.bottom}px`, right: `${popoverCoords.right}px` }
-              : undefined
-          }
-          className={`${
-            popoverCoords ? "fixed" : "absolute bottom-full right-0 mb-1.5"
-          } z-50 w-52 max-w-[calc(100vw-1rem)] max-h-[calc(100vh-1rem)] overflow-y-auto space-y-2 rounded-lg border border-border/90 bg-popover p-2.5 text-[10.5px] shadow-2xl`}
-        >
+      {detailsOpen &&
+        createPortal(
+          <div
+            ref={panelRef}
+            data-testid="context-breakdown-panel"
+            role="dialog"
+            aria-label={isArabicUi ? "تفاصيل السياق" : "Context Details"}
+            dir={isArabicUi ? "rtl" : "ltr"}
+            style={popoverStyle ?? undefined}
+            className="fixed z-[65] w-56 max-w-[calc(100vw-1rem)] overflow-y-auto space-y-2 rounded-lg border border-border/90 bg-popover p-2.5 text-[10.5px] shadow-2xl"
+          >
           {/* Header: Minimal Gauge Icon + Title + Status */}
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-foreground">
@@ -400,7 +406,8 @@ export function ContextMeterBar({
               {isArabicUi ? "ضغط" : "Compact"}
             </button>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

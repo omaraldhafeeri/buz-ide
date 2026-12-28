@@ -35,7 +35,7 @@ export function ActivityBar() {
   return (
     <aside
       aria-label="Activity Bar"
-      className="flex w-11 shrink-0 flex-col items-center justify-between border-r border-border/60 bg-background py-1.5 select-none"
+      className="flex w-11 shrink-0 flex-col items-center justify-between border-e border-border/60 bg-background py-1.5 select-none"
     >
       <div className="flex flex-col items-center">
         {ITEMS.map((item) => {
@@ -60,13 +60,13 @@ export function ActivityBar() {
                   )}
                 >
                   {isActive && (
-                    <span className="absolute inset-y-1.5 left-0 w-[2px] rounded-r bg-foreground" />
+                    <span className="absolute inset-y-1.5 start-0 w-[2px] rounded-e bg-foreground" />
                   )}
                   <Icon className="h-[19px] w-[19px]" strokeWidth={1.75} />
                   {showGitBadge && (
                     <span
                       data-testid="activity-git-badge"
-                      className="absolute right-1.5 bottom-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-500 px-1 text-[9px] font-semibold leading-none text-black"
+                      className="absolute end-1.5 bottom-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-500 px-1 text-[9px] font-semibold leading-none text-black"
                     >
                       {gitChangeCount > 99 ? "99+" : gitChangeCount}
                     </span>
@@ -74,7 +74,7 @@ export function ActivityBar() {
                   {showDebugDot && (
                     <span
                       data-testid="activity-debug-dot"
-                      className={`absolute right-2 bottom-2 h-2 w-2 rounded-full animate-pulse ${dapStatus === "paused" ? "bg-amber-500" : "bg-emerald-500"}`}
+                      className={`absolute end-2 bottom-2 h-2 w-2 rounded-full animate-pulse ${dapStatus === "paused" ? "bg-amber-500" : "bg-emerald-500"}`}
                     />
                   )}
                 </button>
@@ -105,7 +105,7 @@ export function ActivityBar() {
             )}
           >
             {settingsOpen && (
-              <span className="absolute inset-y-1.5 left-0 w-[2px] rounded-r bg-foreground" />
+              <span className="absolute inset-y-1.5 start-0 w-[2px] rounded-e bg-foreground" />
             )}
             <Settings className="h-[19px] w-[19px]" strokeWidth={1.75} />
           </button>

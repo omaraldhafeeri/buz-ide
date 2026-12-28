@@ -215,7 +215,7 @@ export function PluginToolbarSlot({
   return (
     <PluginErrorBoundary slotName={`toolbar:${location}`}>
       <div
-        className="flex items-center gap-1"
+        className="flex shrink-0 items-center gap-1"
         data-testid={`plugin-toolbar-slot-${location}`}
       >
       {items.map((entry) => {
@@ -228,7 +228,7 @@ export function PluginToolbarSlot({
                 variant={entry.active ? "secondary" : "ghost"}
                 data-testid={`plugin-btn-${entry.extensionId}-${entry.button.id}`}
                 aria-label={entry.tooltip}
-                className={`h-7 w-7 ${entry.active ? "text-emerald-500" : ""}`}
+                className={`h-7 w-7 shrink-0 ${entry.active ? "text-emerald-500" : ""}`}
                 disabled={entry.disabled}
                 onClick={() =>
                   void executeContributedCommand(entry.command, entry.extensionName)

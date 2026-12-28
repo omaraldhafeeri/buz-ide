@@ -68,13 +68,19 @@ describe("UI Responsiveness & Layout Guards", () => {
 
   it("defines all required CSS @container responsive rules in index.css", () => {
     const css = readSrc("index.css");
-    expect(css).toContain("@container buz-header (max-width: 1080px)");
-    expect(css).toContain("@container buz-header (max-width: 960px)");
-    expect(css).toContain("@container buz-header (max-width: 840px)");
-    expect(css).toContain("@container buz-explorer (max-width: 175px)");
+    expect(css).toContain("@container buz-header (max-width: 1160px)");
+    expect(css).toContain("@container buz-header (max-width: 1020px)");
+    expect(css).toContain("@container buz-header (max-width: 880px)");
+    expect(css).toContain("@container buz-header (max-width: 700px)");
+    expect(css).toContain("@container buz-ext-details (min-width: 680px)");
+    expect(css).toContain("@container buz-debug-toolbar (max-width: 540px)");
+    expect(css).toContain("@container buz-debug-toolbar (max-width: 440px)");
+    expect(css).toContain("@container buz-explorer (max-width: 215px)");
     expect(css).toContain("@container buz-statusbar (max-width: 470px)");
     expect(css).toContain("@container buz-term (max-width: 330px)");
-    expect(css).toContain("@container buz-chat-footer (max-width: 320px)");
+    expect(css).toContain("@container buz-preview (max-width: 280px)");
+    expect(css).toContain("@container buz-diff-header (max-width: 460px)");
+    expect(css).toContain("@container buz-chat-footer (max-width: 370px)");
   });
 
   it("enforces zero-wrap brand and responsive header labels in HeaderToolbar.tsx", () => {

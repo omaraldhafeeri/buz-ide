@@ -268,11 +268,11 @@ export function LivePreviewPanel() {
   const displayTitle = pageTitle || fallbackTitleFromUrl(livePreviewUrl);
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-background">
+    <div className="buz-preview-panel flex h-full min-w-0 flex-col overflow-hidden bg-background">
       {/* Row 1: Browser-style Tab Bar (shows <link rel="icon"> favicon & <title> from <head>) */}
-      <div className="flex h-9 shrink-0 items-center justify-between border-b border-border bg-background px-2 pt-1 select-none">
-        <div className="flex min-w-0 items-end gap-1.5">
-          <div className="flex h-8 max-w-[260px] items-center gap-2 rounded-t-md border border-b-0 border-border bg-card/80 px-2.5 text-xs text-foreground">
+      <div className="flex h-9 min-w-0 shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-2 pt-1 select-none">
+        <div className="flex min-w-0 flex-1 items-end gap-1.5">
+          <div className="flex h-8 min-w-0 max-w-[260px] items-center gap-2 rounded-t-md border border-b-0 border-border bg-card/80 px-2.5 text-xs text-foreground">
             {pageFavicon && !faviconError ? (
               <img
                 src={pageFavicon}
@@ -291,8 +291,10 @@ export function LivePreviewPanel() {
 
         <div className="flex shrink-0 items-center gap-1.5 pb-1">
           <div className="flex items-center gap-1.5 rounded bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-medium text-emerald-400">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-            <span>{livePreviewPort ? `Live :${livePreviewPort}` : "Live"}</span>
+            <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-emerald-400" />
+            <span className="buz-preview-live-text whitespace-nowrap">
+              {livePreviewPort ? `Live :${livePreviewPort}` : "Live"}
+            </span>
           </div>
 
           <Tooltip>
@@ -312,7 +314,7 @@ export function LivePreviewPanel() {
       </div>
 
       {/* Row 2: Browser Address & Controls Toolbar */}
-      <div className="flex h-8 shrink-0 items-center gap-1.5 border-b border-border bg-card/50 px-2 select-none">
+      <div className="flex min-h-8 shrink-0 flex-wrap items-center gap-1.5 border-b border-border bg-card/50 px-2 py-1 select-none">
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -327,7 +329,7 @@ export function LivePreviewPanel() {
           <TooltipContent>Save &amp; Reload Preview</TooltipContent>
         </Tooltip>
 
-        <form onSubmit={handleNavigate} className="min-w-0 flex-1">
+        <form onSubmit={handleNavigate} className="min-w-[120px] flex-1">
           <input
             type="text"
             value={urlInput}

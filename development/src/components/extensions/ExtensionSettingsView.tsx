@@ -128,10 +128,10 @@ function SettingRow({
   return (
     <div
       data-testid={`ext-setting-row-${settingKey}`}
-      className={`group rounded-md border border-border/50 bg-secondary/20 py-3 pr-3.5 pl-3.5 transition-colors hover:border-border/80 ${
+      className={`group rounded-md border border-border/50 bg-secondary/20 py-3 px-3.5 transition-colors hover:border-border/80 ${
         isModified
-          ? "border-l-2 border-l-blue-500"
-          : "border-l-2 border-l-transparent"
+          ? "border-s-2 border-s-blue-500"
+          : "border-s-2 border-s-transparent"
       }`}
     >
       <div className="flex items-start justify-between gap-4">
@@ -179,7 +179,7 @@ function SettingRow({
             >
               <span
                 className={`pointer-events-none block h-3.5 w-3.5 rounded-full bg-white shadow transition-transform ${
-                  value ? "translate-x-4" : "translate-x-0.5"
+                  value ? "translate-x-4 rtl:-translate-x-4" : "translate-x-0.5 rtl:-translate-x-0.5"
                 }`}
               />
             </button>
@@ -270,14 +270,14 @@ function SettingRow({
                 }
               }}
               className={`h-8 bg-background text-xs font-mono ${
-                prop.secret ? "pr-8" : ""
+                prop.secret ? "pe-8" : ""
               } ${validationError ? "border-destructive focus-visible:ring-destructive" : ""}`}
             />
             {prop.secret && prop.type === "string" && (
               <button
                 type="button"
                 onClick={() => setShowSecret((v) => !v)}
-                className="absolute top-1/2 right-2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                className="absolute top-1/2 end-2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 title={showSecret ? "Hide value" : "Show value"}
               >
                 {showSecret ? (
@@ -436,13 +436,13 @@ export function ExtensionSettingsView({ ext }: { ext: ExtensionEntry }) {
       {/* Toolbar: Search + Modified badge + Save indicator + Reset All */}
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="relative min-w-[220px] flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute top-1/2 start-2.5 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
             data-testid="ext-settings-search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={`Search ${ext.name} settings...`}
-            className="h-8 bg-secondary/40 pl-8 text-xs placeholder:text-muted-foreground/70"
+            className="h-8 bg-secondary/40 ps-8 text-xs placeholder:text-muted-foreground/70"
           />
         </div>
 

@@ -234,8 +234,8 @@ function ToggleSwitch({
         className={cn(
           "pointer-events-none block h-3.5 w-3.5 rounded-full transition-transform",
           checked
-            ? "translate-x-4 bg-background"
-            : "translate-x-0.5 bg-muted-foreground"
+            ? "translate-x-4 rtl:-translate-x-4 bg-background"
+            : "translate-x-0.5 rtl:-translate-x-0.5 bg-muted-foreground"
         )}
       />
     </button>
@@ -521,20 +521,20 @@ export function SettingsModal() {
           </div>
 
           <div className="relative flex-1 max-w-sm">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute start-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
               data-testid="settings-search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search settings (e.g. ollama, word wrap, shell)..."
-              className="h-8 bg-popover pl-8 pr-7 text-xs"
+              className="h-8 bg-popover ps-8 pe-7 text-xs"
             />
             {searchQuery && (
               <button
                 type="button"
                 aria-label="Clear search"
                 onClick={() => setSearchQuery("")}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                className="absolute end-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -576,7 +576,7 @@ export function SettingsModal() {
           {/* Left Category Rail */}
           <nav
             aria-label="Settings Categories"
-            className="flex w-52 shrink-0 flex-col justify-between border-r border-border bg-card/60 p-2"
+            className="flex w-44 shrink-0 flex-col justify-between overflow-y-auto border-r border-border bg-card/60 p-2 md:w-52"
           >
             <div className="space-y-0.5">
               {visibleSections.length === 0 ? (
@@ -960,7 +960,7 @@ export function SettingsModal() {
                               }))
                             }
                             placeholder="default (Inter + IBM Plex Arabic)"
-                            className="h-8 w-52 text-xs"
+                            className="h-8 w-full max-w-[208px] text-xs sm:w-52"
                           />
                           {(draft.editor.ui_font_family ?? "default") !== "default" && (
                             <Button
@@ -1003,7 +1003,7 @@ export function SettingsModal() {
                               }))
                             }
                             placeholder="JetBrains Mono"
-                            className="h-8 w-52 font-mono text-xs"
+                            className="h-8 w-full max-w-[208px] font-mono text-xs sm:w-52"
                           />
                           {(draft.editor.font_family ?? "JetBrains Mono") !== "JetBrains Mono" && (
                             <Button
@@ -1314,7 +1314,7 @@ export function SettingsModal() {
                             }))
                           }
                           placeholder="e.g. cargo run"
-                          className="h-8 w-60 font-mono text-xs"
+                          className="h-8 w-full max-w-[240px] font-mono text-xs sm:w-60"
                         />
                       </SettingRow>
                     </div>
@@ -1452,7 +1452,7 @@ export function SettingsModal() {
                             }))
                           }
                           placeholder="Default official registry"
-                          className="h-8 w-64 font-mono text-xs"
+                          className="h-8 w-full max-w-[256px] font-mono text-xs sm:w-64"
                         />
                       </SettingRow>
                     </div>
@@ -1715,7 +1715,7 @@ export function SettingsModal() {
                     Unsaved changes
                   </span>
                 ) : (
-                  <span className="text-[11px] text-muted-foreground/70">
+                  <span className="truncate text-[11px] text-muted-foreground/70">
                     {activeSection === "mcp"
                       ? "MCP servers save directly to .buz/mcp.json"
                       : "All changes saved"}

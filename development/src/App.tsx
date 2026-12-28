@@ -7,6 +7,7 @@ import { WorkspaceLayout } from "@/components/layout/WorkspaceLayout";
 import { SettingsModal } from "@/components/settings/SettingsModal";
 import { NewFilePalette } from "@/components/workspace/NewFilePalette";
 import { QuickOpenModal } from "@/components/workspace/QuickOpenModal";
+import { SmartContextModal } from "@/components/workspace/SmartContextModal";
 import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
 import { dispatchEditorCommand } from "@/components/editor/CodeMirrorView";
 import { applyUiZoom, resolveCodeFontStack, resolveUiFontStack, resolveUiScaleRootPx } from "@/lib/fonts";
@@ -281,13 +282,21 @@ export default function App() {
         selectSidebarView("extensions");
       } else if (!e.shiftKey && (key === "p" || e.code === "KeyP")) {
         const s = useWorkspaceStore.getState();
-        if (s.rootPath || s.openTabs.length > 0) {
+        const modalBlocking =
+          useConfigStore.getState().settingsOpen ||
+          useOnboardingStore.getState().isOpen;
+        if (!modalBlocking && (s.rootPath || s.openTabs.length > 0)) {
           e.preventDefault();
           openQuickOpen();
         }
       } else if (!e.shiftKey && (key === "n" || e.code === "KeyN")) {
-        e.preventDefault();
-        openNewFilePalette();
+        const modalBlocking =
+          useConfigStore.getState().settingsOpen ||
+          useOnboardingStore.getState().isOpen;
+        if (!modalBlocking) {
+          e.preventDefault();
+          openNewFilePalette();
+        }
       } else if (!e.shiftKey && (key === "o" || e.code === "KeyO")) {
         e.preventDefault();
         void openFilePicker();
@@ -381,11 +390,12 @@ export default function App() {
         <SettingsModal />
         <NewFilePalette />
         <QuickOpenModal />
+        <SmartContextModal />
         <OnboardingWizard />
         {lastPluginNotice && (
           <div
             data-testid="plugin-notice-toast"
-            className="fixed bottom-9 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2.5 rounded-lg border border-border bg-popover px-3.5 py-2 text-xs text-popover-foreground shadow-xl"
+            className="fixed bottom-9 left-1/2 z-[80] flex -translate-x-1/2 items-center gap-2.5 rounded-lg border border-border bg-popover px-3.5 py-2 text-xs text-popover-foreground shadow-xl"
           >
             <span className="font-semibold text-foreground">{lastPluginNotice.pluginName}:</span>
             <span>{lastPluginNotice.text}</span>

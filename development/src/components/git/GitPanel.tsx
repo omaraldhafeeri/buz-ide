@@ -308,13 +308,13 @@ export function GitPanel() {
   };
 
   return (
-    <div className="flex h-full flex-col bg-background select-none">
+    <div className="flex h-full min-w-0 flex-col overflow-hidden bg-background select-none">
       {/* Header */}
-      <div className="flex h-9 shrink-0 items-center justify-between border-b border-border/60 px-3">
-        <span className="text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
+      <div className="flex h-9 shrink-0 items-center justify-between gap-1.5 border-b border-border/60 px-3">
+        <span className="min-w-0 truncate text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
           Source Control
         </span>
-        <div className="flex items-center gap-0.5">
+        <div className="flex shrink-0 items-center gap-0.5">
           <button
             type="button"
             disabled={syncing}
@@ -441,14 +441,14 @@ export function GitPanel() {
               }
             }}
             placeholder="Message (Ctrl+Enter to commit)"
-            className="w-full resize-none rounded-md border border-border bg-card/60 px-2.5 py-1.5 pr-8 text-xs text-foreground outline-none placeholder:text-muted-foreground focus:border-ring"
+            className="w-full resize-none rounded-md border border-border bg-card/60 px-2.5 py-1.5 pe-8 text-xs text-foreground outline-none placeholder:text-muted-foreground focus:border-ring"
           />
           <button
             type="button"
             disabled={generatingMessage || totalChanges === 0}
             onClick={() => void suggestCommitMessage()}
             title="Generate Commit Message with AI"
-            className="absolute right-1.5 top-1.5 rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40"
+            className="absolute end-1.5 top-1.5 rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40"
           >
             {generatingMessage ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -508,15 +508,15 @@ export function GitPanel() {
                 <button
                   type="button"
                   onClick={() => setStagedExpanded((v) => !v)}
-                  className="flex items-center gap-1"
+                  className="flex min-w-0 items-center gap-1"
                 >
                   {stagedExpanded ? (
-                    <ChevronDown className="h-3 w-3" />
+                    <ChevronDown className="h-3 w-3 shrink-0" />
                   ) : (
-                    <ChevronRight className="h-3 w-3" />
+                    <ChevronRight className="h-3 w-3 shrink-0" />
                   )}
-                  <span>Staged Changes</span>
-                  <span className="ms-1 rounded-full bg-secondary px-1.5 py-0 text-[10px] text-foreground">
+                  <span className="truncate">Staged Changes</span>
+                  <span className="ms-1 shrink-0 rounded-full bg-secondary px-1.5 py-0 text-[10px] text-foreground">
                     {staged.length}
                   </span>
                 </button>

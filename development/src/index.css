@@ -140,20 +140,74 @@
   container-name: buz-header;
 }
 
-@container buz-header (max-width: 1080px) {
+@container buz-header (max-width: 1160px) {
   .buz-header-label-xl {
     display: none;
   }
 }
 
-@container buz-header (max-width: 960px) {
+@container buz-header (max-width: 1020px) {
   .buz-header-label-lg {
     display: none;
   }
 }
 
-@container buz-header (max-width: 840px) {
+@container buz-header (max-width: 880px) {
   .buz-header-label-md {
+    display: none;
+  }
+}
+
+@container buz-header (max-width: 700px) {
+  .buz-header-brand {
+    display: none;
+  }
+}
+
+.buz-ext-details-container {
+  container-type: inline-size;
+  container-name: buz-ext-details;
+  padding-inline: 1rem;
+}
+
+.buz-ext-details-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.buz-ext-details-aside {
+  border-top-width: 1px;
+  padding-top: 1rem;
+}
+
+@container buz-ext-details (min-width: 680px) {
+  .buz-ext-details-container {
+    padding-inline: 2rem;
+  }
+  .buz-ext-details-grid {
+    grid-template-columns: minmax(0, 1fr) 220px;
+    gap: 2rem;
+  }
+  .buz-ext-details-aside {
+    border-top-width: 0;
+    border-inline-start-width: 1px;
+    padding-top: 0;
+    padding-inline-start: 1.5rem;
+  }
+}
+
+.buz-debug-toolbar {
+  container-type: inline-size;
+  container-name: buz-debug-toolbar;
+}
+
+@container buz-debug-toolbar (max-width: 540px) {
+  .buz-debug-adapter {
+    display: none;
+  }
+}
+
+@container buz-debug-toolbar (max-width: 440px) {
+  .buz-debug-label {
     display: none;
   }
 }
@@ -163,7 +217,7 @@
   container-name: buz-explorer;
 }
 
-@container buz-explorer (max-width: 175px) {
+@container buz-explorer (max-width: 215px) {
   .buz-explorer-secondary {
     display: none;
   }
@@ -197,12 +251,40 @@
   }
 }
 
+.buz-preview-panel {
+  container-type: inline-size;
+  container-name: buz-preview;
+}
+
+@container buz-preview (max-width: 280px) {
+  .buz-preview-live-text {
+    display: none;
+  }
+}
+
+.buz-diff-header {
+  container-type: inline-size;
+  container-name: buz-diff-header;
+}
+
+@container buz-diff-header (max-width: 460px) {
+  .buz-diff-action-label {
+    display: none;
+  }
+}
+
+@container buz-diff-header (max-width: 360px) {
+  .buz-diff-badge {
+    display: none;
+  }
+}
+
 .buz-chat-footer {
   container-type: inline-size;
   container-name: buz-chat-footer;
 }
 
-@container buz-chat-footer (max-width: 320px) {
+@container buz-chat-footer (max-width: 370px) {
   .buz-chat-footer-inner {
     flex-direction: column;
     align-items: stretch;

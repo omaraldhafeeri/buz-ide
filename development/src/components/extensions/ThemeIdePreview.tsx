@@ -65,10 +65,10 @@ export function ThemeIdePreview({ theme }: ThemeIdePreviewProps) {
         </div>
 
         {/* Main Studio Body: Sidebar + Editor + Terminal */}
-        <div className="grid grid-cols-[126px_1fr]">
+        <div className="grid grid-cols-1 sm:grid-cols-[126px_1fr]">
           {/* File Explorer Sidebar */}
           <div
-            className="border-r p-2 text-[10.5px]"
+            className="hidden border-r p-2 text-[10.5px] sm:block"
             style={{
               backgroundColor: colors.card,
               borderColor: colors.border,

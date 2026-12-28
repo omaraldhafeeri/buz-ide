@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   AlertTriangle,
   ArrowDown,
@@ -50,6 +51,7 @@ import { useChatStore } from "@/store/chatStore";
 import { CreatorProposalCard } from "@/components/chat/CreatorProposalCard";
 import { ContextMeterBar } from "@/components/chat/ContextMeterBar";
 import { computeContextMetrics, formatTokenCount } from "@/lib/contextCompaction";
+import { computePopoverPosition, type ViewportPopoverStyle } from "@/lib/popoverPosition";
 import { useTodoStore } from "@/store/todoStore";
 import { usePluginStore } from "@/store/pluginStore";
 import { collectAgentModeContributions, type SubAgentRunRecord } from "@/lib/agentPlugins";
@@ -259,6 +261,7 @@ function CoderApprovalCard({
     return (
       <div
         data-testid="coder-proposed-edit-card"
+        dir={isArabicUi ? "rtl" : "ltr"}
         className="w-full min-w-0 overflow-hidden rounded-lg border border-border/60 bg-card/80"
       >
         <div className="flex items-center justify-between gap-2 px-2.5 py-1.5">
@@ -353,6 +356,7 @@ function CoderApprovalCard({
   return (
     <div
       data-testid="coder-proposed-edit-card"
+      dir={isArabicUi ? "rtl" : "ltr"}
       className="w-full min-w-0 overflow-hidden rounded-xl border border-amber-500/50 bg-popover shadow-lg"
     >
       {/* Prominent Approval Header Banner */}
@@ -581,6 +585,8 @@ export function AgentChatPanel() {
     }
   }, [activeCustomModeId, activeCustomMode, setMode]);
   const [permMenuOpen, setPermMenuOpen] = useState(false);
+  const [modeMenuStyle, setModeMenuStyle] = useState<ViewportPopoverStyle | null>(null);
+  const [permMenuStyle, setPermMenuStyle] = useState<ViewportPopoverStyle | null>(null);
   const [fullAccessModalOpen, setFullAccessModalOpen] = useState(false);
   const [fullAccessChecked, setFullAccessChecked] = useState(false);
 
@@ -588,21 +594,47 @@ export function AgentChatPanel() {
   const isAtBottomRef = useRef(true);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const modeMenuRef = useRef<HTMLDivElement | null>(null);
+  const modeMenuPortalRef = useRef<HTMLDivElement | null>(null);
   const permMenuRef = useRef<HTMLDivElement | null>(null);
+  const permMenuPortalRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!modeMenuOpen) return;
+    const updatePosition = () => {
+      const rect = modeMenuRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      setModeMenuStyle(
+        computePopoverPosition({
+          anchorRect: rect,
+          viewportWidth: window.innerWidth,
+          viewportHeight: window.innerHeight,
+          popoverWidth: 248,
+          preferredSide: "up",
+          preferredAlign: "end",
+          maxHeightCap: 340,
+        })
+      );
+    };
+    updatePosition();
     const onOutside = (e: MouseEvent) => {
-      if (modeMenuRef.current && !modeMenuRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        !modeMenuRef.current?.contains(target) &&
+        !modeMenuPortalRef.current?.contains(target)
+      ) {
         setModeMenuOpen(false);
       }
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setModeMenuOpen(false);
     };
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
     document.addEventListener("mousedown", onOutside);
     document.addEventListener("keydown", onKey);
     return () => {
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
       document.removeEventListener("mousedown", onOutside);
       document.removeEventListener("keydown", onKey);
     };
@@ -610,17 +642,41 @@ export function AgentChatPanel() {
 
   useEffect(() => {
     if (!permMenuOpen) return;
+    const updatePosition = () => {
+      const rect = permMenuRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      setPermMenuStyle(
+        computePopoverPosition({
+          anchorRect: rect,
+          viewportWidth: window.innerWidth,
+          viewportHeight: window.innerHeight,
+          popoverWidth: 232,
+          preferredSide: "up",
+          preferredAlign: "end",
+          maxHeightCap: 300,
+        })
+      );
+    };
+    updatePosition();
     const onOutside = (e: MouseEvent) => {
-      if (permMenuRef.current && !permMenuRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        !permMenuRef.current?.contains(target) &&
+        !permMenuPortalRef.current?.contains(target)
+      ) {
         setPermMenuOpen(false);
       }
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setPermMenuOpen(false);
     };
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
     document.addEventListener("mousedown", onOutside);
     document.addEventListener("keydown", onKey);
     return () => {
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
       document.removeEventListener("mousedown", onOutside);
       document.removeEventListener("keydown", onKey);
     };
@@ -1369,147 +1425,152 @@ export function AgentChatPanel() {
                   />
                 </button>
 
-                {modeMenuOpen && (
-                  <div
-                    data-testid="agent-mode-menu"
-                    role="listbox"
-                    className="absolute bottom-full right-0 z-50 mb-1.5 max-h-[340px] w-60 overflow-y-auto rounded-lg border border-border bg-popover p-1 shadow-2xl"
-                  >
-                    <button
-                      type="button"
-                      role="option"
-                      aria-selected={!activeCustomMode && mode === "mentor"}
-                      onClick={() => {
-                        setMode("mentor");
-                        setModeMenuOpen(false);
-                      }}
-                      className={`flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-secondary/70 ${
-                        !activeCustomMode && mode === "mentor" ? "bg-secondary/60 text-foreground" : "text-muted-foreground"
-                      }`}
+                {modeMenuOpen &&
+                  createPortal(
+                    <div
+                      ref={modeMenuPortalRef}
+                      data-testid="agent-mode-menu"
+                      role="listbox"
+                      dir={isArabicUi ? "rtl" : "ltr"}
+                      style={modeMenuStyle ?? undefined}
+                      className="fixed z-[65] w-60 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-lg border border-border bg-popover p-1 shadow-2xl"
                     >
-                      <span className="flex min-w-0 items-center gap-2">
-                        <GraduationCap className="h-3.5 w-3.5 shrink-0 text-foreground/85" />
-                        <span className="flex flex-col">
-                          <span className="text-[11px] font-medium text-foreground">
-                            {isArabicUi ? "المرشد (Mentor)" : "Mentor"}
-                          </span>
-                          <span className="text-[10px] text-muted-foreground">
-                            {isArabicUi ? "إرشاد تعليمي — قراءة فقط" : "Anti-Autopilot guidance"}
-                          </span>
-                        </span>
-                      </span>
-                      {!activeCustomMode && mode === "mentor" && <Check className="h-3.5 w-3.5 shrink-0 text-foreground" />}
-                    </button>
-
-                    <button
-                      type="button"
-                      role="option"
-                      aria-selected={!activeCustomMode && mode === "coder"}
-                      onClick={() => {
-                        setMode("coder");
-                        setModeMenuOpen(false);
-                      }}
-                      className={`mt-0.5 flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-secondary/70 ${
-                        !activeCustomMode && mode === "coder" ? "bg-secondary/60 text-foreground" : "text-muted-foreground"
-                      }`}
-                    >
-                      <span className="flex min-w-0 items-center gap-2">
-                        <Code2 className="h-3.5 w-3.5 shrink-0 text-foreground/85" />
-                        <span className="flex flex-col">
-                          <span className="text-[11px] font-medium text-foreground">
-                            {isArabicUi ? "الوكيل البرمجي (Coder)" : "Coder"}
-                          </span>
-                          <span className="text-[10px] text-muted-foreground">
-                            {isArabicUi ? "تعديل ملفات المشروع بموافقتك" : "Project-scoped edits + Diff"}
-                          </span>
-                        </span>
-                      </span>
-                      {!activeCustomMode && mode === "coder" && <Check className="h-3.5 w-3.5 shrink-0 text-foreground" />}
-                    </button>
-
-                    <button
-                      type="button"
-                      role="option"
-                      data-testid="agent-mode-option-creator"
-                      aria-selected={!activeCustomMode && mode === "creator"}
-                      onClick={() => {
-                        setMode("creator");
-                        setModeMenuOpen(false);
-                      }}
-                      className={`mt-0.5 flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-secondary/70 ${
-                        !activeCustomMode && mode === "creator"
-                          ? "bg-secondary/60 text-foreground"
-                          : "text-muted-foreground"
-                      }`}
-                    >
-                      <span className="flex min-w-0 items-center gap-2">
-                        <Wand2 className="h-3.5 w-3.5 shrink-0 text-primary" />
-                        <span className="flex min-w-0 flex-col">
-                          <span className="flex items-center gap-1.5 text-[11px] font-medium text-foreground">
-                            <span>{isArabicUi ? "المُنشئ (Creator)" : "Creator"}</span>
-                            <span className="rounded bg-primary/15 px-1 py-0.2 text-[9px] font-medium text-primary">
-                              Hot-Reload
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected={!activeCustomMode && mode === "mentor"}
+                        onClick={() => {
+                          setMode("mentor");
+                          setModeMenuOpen(false);
+                        }}
+                        className={`flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-start transition-colors hover:bg-secondary/70 ${
+                          !activeCustomMode && mode === "mentor" ? "bg-secondary/60 text-foreground" : "text-muted-foreground"
+                        }`}
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          <GraduationCap className="h-3.5 w-3.5 shrink-0 text-foreground/85" />
+                          <span className="flex min-w-0 flex-col">
+                            <span className="text-[11px] font-medium text-foreground">
+                              {isArabicUi ? "المرشد (Mentor)" : "Mentor"}
+                            </span>
+                            <span className="text-[10px] text-muted-foreground">
+                              {isArabicUi ? "إرشاد تعليمي — قراءة فقط" : "Anti-Autopilot guidance"}
                             </span>
                           </span>
-                          <span className="truncate text-[10px] text-muted-foreground">
-                            {isArabicUi
-                              ? "بناء الإضافات والثيمات والوكلاء بأمان"
-                              : "Build themes, plug-ins & agents safely"}
+                        </span>
+                        {!activeCustomMode && mode === "mentor" && <Check className="h-3.5 w-3.5 shrink-0 text-foreground" />}
+                      </button>
+
+                      <button
+                        type="button"
+                        role="option"
+                        aria-selected={!activeCustomMode && mode === "coder"}
+                        onClick={() => {
+                          setMode("coder");
+                          setModeMenuOpen(false);
+                        }}
+                        className={`mt-0.5 flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-start transition-colors hover:bg-secondary/70 ${
+                          !activeCustomMode && mode === "coder" ? "bg-secondary/60 text-foreground" : "text-muted-foreground"
+                        }`}
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          <Code2 className="h-3.5 w-3.5 shrink-0 text-foreground/85" />
+                          <span className="flex min-w-0 flex-col">
+                            <span className="text-[11px] font-medium text-foreground">
+                              {isArabicUi ? "الوكيل البرمجي (Coder)" : "Coder"}
+                            </span>
+                            <span className="text-[10px] text-muted-foreground">
+                              {isArabicUi ? "تعديل ملفات المشروع بموافقتك" : "Project-scoped edits + Diff"}
+                            </span>
                           </span>
                         </span>
-                      </span>
-                      {!activeCustomMode && mode === "creator" && (
-                        <Check className="h-3.5 w-3.5 shrink-0 text-foreground" />
-                      )}
-                    </button>
+                        {!activeCustomMode && mode === "coder" && <Check className="h-3.5 w-3.5 shrink-0 text-foreground" />}
+                      </button>
 
-                    {pluginAgentModes.length > 0 && (
-                      <div className="mt-1 border-t border-border/60 pt-1">
-                        <div className="px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">
-                          Plug-in Agent Modes
-                        </div>
-                        {pluginAgentModes.map((entry) => {
-                          const isSelected = activeCustomModeId === entry.mode.id;
-                          const ModeIcon = resolveContributionIcon(entry.mode.icon || "sparkles");
-                          return (
-                            <button
-                              key={entry.mode.id}
-                              type="button"
-                              role="option"
-                              data-testid={`agent-mode-option-${entry.mode.id}`}
-                              aria-selected={isSelected}
-                              onClick={() => {
-                                setCustomAgentMode(entry.mode.id);
-                                setModeMenuOpen(false);
-                              }}
-                              className={`mt-0.5 flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-secondary/70 ${
-                                isSelected ? "bg-secondary/60 text-foreground" : "text-muted-foreground"
-                              }`}
-                            >
-                              <span className="flex min-w-0 items-center gap-2">
-                                <ModeIcon className="h-3.5 w-3.5 shrink-0 text-primary" />
-                                <span className="flex min-w-0 flex-col">
-                                  <span className="flex items-center gap-1.5 text-[11px] font-medium text-foreground">
-                                    <span className="truncate">{entry.mode.name}</span>
-                                    {entry.mode.supportsSubAgents && (
-                                      <span className="shrink-0 rounded bg-primary/15 px-1 py-0.2 text-[9px] font-medium text-primary">
-                                        Sub-Agents
-                                      </span>
-                                    )}
-                                  </span>
-                                  <span className="truncate text-[10px] text-muted-foreground">
-                                    {entry.mode.description}
+                      <button
+                        type="button"
+                        role="option"
+                        data-testid="agent-mode-option-creator"
+                        aria-selected={!activeCustomMode && mode === "creator"}
+                        onClick={() => {
+                          setMode("creator");
+                          setModeMenuOpen(false);
+                        }}
+                        className={`mt-0.5 flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-start transition-colors hover:bg-secondary/70 ${
+                          !activeCustomMode && mode === "creator"
+                            ? "bg-secondary/60 text-foreground"
+                            : "text-muted-foreground"
+                        }`}
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          <Wand2 className="h-3.5 w-3.5 shrink-0 text-primary" />
+                          <span className="flex min-w-0 flex-col">
+                            <span className="flex items-center gap-1.5 text-[11px] font-medium text-foreground">
+                              <span>{isArabicUi ? "المُنشئ (Creator)" : "Creator"}</span>
+                              <span className="rounded bg-primary/15 px-1 py-0.2 text-[9px] font-medium text-primary">
+                                Hot-Reload
+                              </span>
+                            </span>
+                            <span className="truncate text-[10px] text-muted-foreground">
+                              {isArabicUi
+                                ? "بناء الإضافات والثيمات والوكلاء بأمان"
+                                : "Build themes, plug-ins & agents safely"}
+                            </span>
+                          </span>
+                        </span>
+                        {!activeCustomMode && mode === "creator" && (
+                          <Check className="h-3.5 w-3.5 shrink-0 text-foreground" />
+                        )}
+                      </button>
+
+                      {pluginAgentModes.length > 0 && (
+                        <div className="mt-1 border-t border-border/60 pt-1">
+                          <div className="px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">
+                            Plug-in Agent Modes
+                          </div>
+                          {pluginAgentModes.map((entry) => {
+                            const isSelected = activeCustomModeId === entry.mode.id;
+                            const ModeIcon = resolveContributionIcon(entry.mode.icon || "sparkles");
+                            return (
+                              <button
+                                key={entry.mode.id}
+                                type="button"
+                                role="option"
+                                data-testid={`agent-mode-option-${entry.mode.id}`}
+                                aria-selected={isSelected}
+                                onClick={() => {
+                                  setCustomAgentMode(entry.mode.id);
+                                  setModeMenuOpen(false);
+                                }}
+                                className={`mt-0.5 flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-start transition-colors hover:bg-secondary/70 ${
+                                  isSelected ? "bg-secondary/60 text-foreground" : "text-muted-foreground"
+                                }`}
+                              >
+                                <span className="flex min-w-0 items-center gap-2">
+                                  <ModeIcon className="h-3.5 w-3.5 shrink-0 text-primary" />
+                                  <span className="flex min-w-0 flex-col">
+                                    <span className="flex items-center gap-1.5 text-[11px] font-medium text-foreground">
+                                      <span className="truncate">{entry.mode.name}</span>
+                                      {entry.mode.supportsSubAgents && (
+                                        <span className="shrink-0 rounded bg-primary/15 px-1 py-0.2 text-[9px] font-medium text-primary">
+                                          Sub-Agents
+                                        </span>
+                                      )}
+                                    </span>
+                                    <span className="truncate text-[10px] text-muted-foreground">
+                                      {entry.mode.description}
+                                    </span>
                                   </span>
                                 </span>
-                              </span>
-                              {isSelected && <Check className="h-3.5 w-3.5 shrink-0 text-foreground" />}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                )}
+                                {isSelected && <Check className="h-3.5 w-3.5 shrink-0 text-foreground" />}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>,
+                    document.body
+                  )}
               </div>
 
               {/* Circular Workspace Permission Selector immediately to the right of Mode Switcher */}
@@ -1561,117 +1622,122 @@ export function AgentChatPanel() {
                   </TooltipContent>
                 </Tooltip>
 
-                {permMenuOpen && (
-                  <div
-                    data-testid="agent-permission-menu"
-                    role="listbox"
-                    className="absolute bottom-full right-0 z-50 mb-1.5 w-56 max-w-[calc(100vw-2rem)] overflow-hidden rounded-lg border border-border bg-popover p-1 shadow-2xl"
-                  >
-                    <div className="flex items-center justify-between gap-1.5 px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                      <span className="flex items-center gap-1.5">
-                        <Shield className="h-3 w-3" />
-                        <span>
-                          {isArabicUi ? "صلاحيات المشروع" : "Workspace Access"}
-                        </span>
-                      </span>
-                      {mode !== "coder" && (
-                        <span className="rounded bg-accent px-1 py-0.5 text-[9px] normal-case text-muted-foreground">
-                          {isArabicUi ? "لوضع المبرمج" : "Coder"}
-                        </span>
-                      )}
-                    </div>
-
-                    <button
-                      type="button"
-                      role="option"
-                      data-testid="perm-option-read-only"
-                      aria-selected={permission === "read_only"}
-                      onClick={() => handleSelectPermission("read_only")}
-                      className={`flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-secondary/70 ${
-                        permission === "read_only"
-                          ? "bg-secondary/60 text-foreground"
-                          : "text-muted-foreground"
-                      }`}
+                {permMenuOpen &&
+                  createPortal(
+                    <div
+                      ref={permMenuPortalRef}
+                      data-testid="agent-permission-menu"
+                      role="listbox"
+                      dir={isArabicUi ? "rtl" : "ltr"}
+                      style={permMenuStyle ?? undefined}
+                      className="fixed z-[65] w-56 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-lg border border-border bg-popover p-1 shadow-2xl"
                     >
-                      <span className="flex min-w-0 items-center gap-2">
-                        <Eye className="h-3.5 w-3.5 shrink-0 text-sky-700 dark:text-sky-400" />
-                        <span className="flex flex-col">
-                          <span className="text-[11px] font-medium text-foreground">
-                            {isArabicUi ? "قراءة فقط (Read Only)" : "Read Only"}
-                          </span>
-                          <span className="text-[10px] text-muted-foreground">
-                            {isArabicUi
-                              ? "قراءة وبحث داخل المشروع بدون تعديل"
-                              : "Inspect & search workspace only"}
+                      <div className="flex items-center justify-between gap-1.5 px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                        <span className="flex items-center gap-1.5">
+                          <Shield className="h-3 w-3" />
+                          <span>
+                            {isArabicUi ? "صلاحيات المشروع" : "Workspace Access"}
                           </span>
                         </span>
-                      </span>
-                      {permission === "read_only" && (
-                        <Check className="h-3.5 w-3.5 shrink-0 text-sky-700 dark:text-sky-400" />
-                      )}
-                    </button>
+                        {mode !== "coder" && (
+                          <span className="rounded bg-accent px-1 py-0.5 text-[9px] normal-case text-muted-foreground">
+                            {isArabicUi ? "لوضع المبرمج" : "Coder"}
+                          </span>
+                        )}
+                      </div>
 
-                    <button
-                      type="button"
-                      role="option"
-                      data-testid="perm-option-read-write"
-                      aria-selected={permission === "read_write"}
-                      onClick={() => handleSelectPermission("read_write")}
-                      className={`mt-0.5 flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-secondary/70 ${
-                        permission === "read_write"
-                          ? "bg-secondary/60 text-foreground"
-                          : "text-muted-foreground"
-                      }`}
-                    >
-                      <span className="flex min-w-0 items-center gap-2">
-                        <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" />
-                        <span className="flex flex-col">
-                          <span className="text-[11px] font-medium text-foreground">
-                            {isArabicUi ? "قراءة وكتابة (Read & Write)" : "Read & Write"}
-                          </span>
-                          <span className="text-[10px] text-muted-foreground">
-                            {isArabicUi
-                              ? "تعديل وأوامر داخل المشروع بموافقتك"
-                              : "Edit & run in workspace with approval"}
+                      <button
+                        type="button"
+                        role="option"
+                        data-testid="perm-option-read-only"
+                        aria-selected={permission === "read_only"}
+                        onClick={() => handleSelectPermission("read_only")}
+                        className={`flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-start transition-colors hover:bg-secondary/70 ${
+                          permission === "read_only"
+                            ? "bg-secondary/60 text-foreground"
+                            : "text-muted-foreground"
+                        }`}
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          <Eye className="h-3.5 w-3.5 shrink-0 text-sky-700 dark:text-sky-400" />
+                          <span className="flex min-w-0 flex-col">
+                            <span className="text-[11px] font-medium text-foreground">
+                              {isArabicUi ? "قراءة فقط (Read Only)" : "Read Only"}
+                            </span>
+                            <span className="text-[10px] text-muted-foreground">
+                              {isArabicUi
+                                ? "قراءة وبحث داخل المشروع بدون تعديل"
+                                : "Inspect & search workspace only"}
+                            </span>
                           </span>
                         </span>
-                      </span>
-                      {permission === "read_write" && (
-                        <Check className="h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" />
-                      )}
-                    </button>
+                        {permission === "read_only" && (
+                          <Check className="h-3.5 w-3.5 shrink-0 text-sky-700 dark:text-sky-400" />
+                        )}
+                      </button>
 
-                    <button
-                      type="button"
-                      role="option"
-                      data-testid="perm-option-full-access"
-                      aria-selected={permission === "full_access"}
-                      onClick={() => handleSelectPermission("full_access")}
-                      className={`mt-0.5 flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-amber-500/15 ${
-                        permission === "full_access"
-                          ? "bg-amber-500/15 text-foreground"
-                          : "text-muted-foreground"
-                      }`}
-                    >
-                      <span className="flex min-w-0 items-center gap-2">
-                        <Zap className="h-3.5 w-3.5 shrink-0 text-amber-400" />
-                        <span className="flex flex-col">
-                          <span className="text-[11px] font-medium text-amber-800 dark:text-amber-300">
-                            {isArabicUi ? "صلاحية كاملة (Full Access)" : "Full Access"}
-                          </span>
-                          <span className="text-[10px] text-muted-foreground">
-                            {isArabicUi
-                              ? "تنفيذ وتعديل تلقائي داخل المشروع فقط"
-                              : "Auto-apply edits & commands in workspace"}
+                      <button
+                        type="button"
+                        role="option"
+                        data-testid="perm-option-read-write"
+                        aria-selected={permission === "read_write"}
+                        onClick={() => handleSelectPermission("read_write")}
+                        className={`mt-0.5 flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-start transition-colors hover:bg-secondary/70 ${
+                          permission === "read_write"
+                            ? "bg-secondary/60 text-foreground"
+                            : "text-muted-foreground"
+                        }`}
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" />
+                          <span className="flex min-w-0 flex-col">
+                            <span className="text-[11px] font-medium text-foreground">
+                              {isArabicUi ? "قراءة وكتابة (Read & Write)" : "Read & Write"}
+                            </span>
+                            <span className="text-[10px] text-muted-foreground">
+                              {isArabicUi
+                                ? "تعديل وأوامر داخل المشروع بموافقتك"
+                                : "Edit & run in workspace with approval"}
+                            </span>
                           </span>
                         </span>
-                      </span>
-                      {permission === "full_access" && (
-                        <Check className="h-3.5 w-3.5 shrink-0 text-amber-400" />
-                      )}
-                    </button>
-                  </div>
-                )}
+                        {permission === "read_write" && (
+                          <Check className="h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" />
+                        )}
+                      </button>
+
+                      <button
+                        type="button"
+                        role="option"
+                        data-testid="perm-option-full-access"
+                        aria-selected={permission === "full_access"}
+                        onClick={() => handleSelectPermission("full_access")}
+                        className={`mt-0.5 flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-start transition-colors hover:bg-amber-500/15 ${
+                          permission === "full_access"
+                            ? "bg-amber-500/15 text-foreground"
+                            : "text-muted-foreground"
+                        }`}
+                      >
+                        <span className="flex min-w-0 items-center gap-2">
+                          <Zap className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+                          <span className="flex min-w-0 flex-col">
+                            <span className="text-[11px] font-medium text-amber-800 dark:text-amber-300">
+                              {isArabicUi ? "صلاحية كاملة (Full Access)" : "Full Access"}
+                            </span>
+                            <span className="text-[10px] text-muted-foreground">
+                              {isArabicUi
+                                ? "تنفيذ وتعديل تلقائي داخل المشروع فقط"
+                                : "Auto-apply edits & commands in workspace"}
+                            </span>
+                          </span>
+                        </span>
+                        {permission === "full_access" && (
+                          <Check className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+                        )}
+                      </button>
+                    </div>,
+                    document.body
+                  )}
               </div>
             </div>
             {isStreaming ? (
@@ -1716,6 +1782,7 @@ export function AgentChatPanel() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="full-access-modal-title"
+            dir={isArabicUi ? "rtl" : "ltr"}
             className="w-full max-w-sm rounded-xl border border-amber-500/40 bg-popover p-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >

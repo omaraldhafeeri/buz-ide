@@ -669,7 +669,7 @@ export function CodeMirrorView({ tab, group = "primary" }: CodeMirrorViewProps) 
       {/* Floating Find in File Bar (Ctrl+F) */}
       {findOpen && (
         <div
-          className="absolute right-4 top-2 z-20 flex items-center gap-1 rounded-md border border-border bg-card/95 px-2 py-1 shadow-xl backdrop-blur"
+          className="absolute left-2 right-2 top-2 z-20 flex max-w-[calc(100%-1rem)] items-center gap-1 rounded-md border border-border bg-card/95 px-2 py-1 shadow-xl backdrop-blur sm:left-auto sm:right-4"
           onKeyDown={(e) => {
             if (e.key === "Escape") {
               e.preventDefault();
@@ -695,7 +695,7 @@ export function CodeMirrorView({ tab, group = "primary" }: CodeMirrorViewProps) 
               }
             }}
             placeholder="Find in file..."
-            className="w-44 bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground"
+            className="min-w-0 flex-1 bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground sm:w-44"
           />
           <button
             type="button"
@@ -831,26 +831,26 @@ export function CodeMirrorView({ tab, group = "primary" }: CodeMirrorViewProps) 
             </button>
           )}
         </div>
-        <div className="flex min-w-0 shrink-0 items-center gap-2.5 whitespace-nowrap">
+        <div className="flex min-w-0 items-center justify-end gap-2.5 overflow-hidden whitespace-nowrap">
           {lspStatus && (
             <button
               type="button"
               onClick={() => void handleRestartLsp()}
               title={`${lspTitle} — Click to reconnect/restart`}
-              className={`flex items-center gap-1 rounded px-1 transition-colors hover:bg-accent ${
+              className={`flex min-w-0 max-w-[140px] items-center gap-1 rounded px-1 transition-colors hover:bg-accent ${
                 lspStatus.status === "running"
                   ? "text-emerald-400"
                   : "text-muted-foreground/70 hover:text-foreground"
               }`}
             >
               <span
-                className={`h-1.5 w-1.5 rounded-full ${
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
                   lspStatus.status === "running"
                     ? "bg-emerald-400"
                     : "bg-muted-foreground/50"
                 }`}
               />
-              <span>
+              <span className="truncate">
                 {lspStatus.status === "running"
                   ? `LSP: ${lspStatus.serverName}`
                   : "LSP: off"}
@@ -861,15 +861,15 @@ export function CodeMirrorView({ tab, group = "primary" }: CodeMirrorViewProps) 
             type="button"
             onClick={resetEditorZoom}
             title="Code font size — Ctrl+= / Ctrl+- / Ctrl+Wheel (click or Ctrl+0 to reset)"
-            className={`buz-status-secondary rounded px-1 transition-colors hover:bg-accent hover:text-foreground ${
+            className={`buz-status-secondary shrink-0 rounded px-1 transition-colors hover:bg-accent hover:text-foreground ${
               editorZoomOffset !== 0 ? "text-foreground" : ""
             }`}
           >
             {fontSize}px
           </button>
-          <span className="buz-status-secondary">Spaces: {tabSize}</span>
-          <span>{langLabel}</span>
-          <span className={`buz-status-tertiary ${autoSaveOn ? "text-foreground" : ""}`}>
+          <span className="buz-status-secondary shrink-0">Spaces: {tabSize}</span>
+          <span className="shrink-0">{langLabel}</span>
+          <span className={`buz-status-tertiary shrink-0 ${autoSaveOn ? "text-foreground" : ""}`}>
             Auto-Save: {autoSaveOn ? "ON" : "OFF"}
           </span>
           <PluginStatusBarSlot alignment="right" />

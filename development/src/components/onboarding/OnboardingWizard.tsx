@@ -195,7 +195,7 @@ export function OnboardingWizard() {
           {installed ? (
             <Badge
               variant="outline"
-              className="h-6 gap-1 border-emerald-500/40 bg-emerald-500/10 px-2 text-[11px] text-emerald-500"
+              className="h-6 shrink-0 gap-1 border-emerald-500/40 bg-emerald-500/10 px-2 text-[11px] text-emerald-500"
             >
               <CheckCircle2 className="h-3 w-3" />
               Installed
@@ -236,7 +236,7 @@ export function OnboardingWizard() {
       aria-modal="true"
       aria-label="Buz IDE Quick Setup"
       data-testid="onboarding-wizard"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-[2px]"
     >
       <div
         data-testid="onboarding-dialog"
@@ -268,7 +268,7 @@ export function OnboardingWizard() {
         {/* Search Bar */}
         <div className="border-b border-border bg-muted/20 px-5 py-2.5">
           <div className="relative flex items-center">
-            <Search className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-muted-foreground" />
+            <Search className="pointer-events-none absolute start-3 h-3.5 w-3.5 text-muted-foreground" />
             <input
               type="text"
               value={searchQuery}
@@ -282,7 +282,7 @@ export function OnboardingWizard() {
               aria-label={
                 step === 1 ? "Search languages" : "Search extensions"
               }
-              className="h-8 w-full rounded-md border border-border bg-background pl-8 pr-8 text-xs text-foreground placeholder:text-muted-foreground focus:border-foreground/40 focus:outline-none"
+              className="h-8 w-full rounded-md border border-border bg-background ps-8 pe-8 text-xs text-foreground placeholder:text-muted-foreground focus:border-foreground/40 focus:outline-none"
             />
             {hasSearch && (
               <button
@@ -290,7 +290,7 @@ export function OnboardingWizard() {
                 onClick={() => setSearchQuery("")}
                 aria-label="Clear search"
                 data-testid="onboarding-search-clear"
-                className="absolute right-2.5 rounded p-0.5 text-muted-foreground hover:text-foreground"
+                className="absolute end-2.5 rounded p-0.5 text-muted-foreground hover:text-foreground"
               >
                 <X className="h-3.5 w-3.5" />
               </button>

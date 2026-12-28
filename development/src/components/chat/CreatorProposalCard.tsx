@@ -49,7 +49,7 @@ export function CreatorProposalCard({
   return (
     <div
       data-testid={`creator-proposal-card-${proposal.id}`}
-      className="w-full space-y-2.5 rounded-lg border border-border bg-background/90 p-3 text-xs shadow-sm"
+      className="w-full min-w-0 space-y-2.5 overflow-hidden rounded-lg border border-border bg-background/90 p-3 text-xs shadow-sm"
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-2">
@@ -193,7 +193,7 @@ export function CreatorProposalCard({
         )}
 
         {status === "applied" && (
-          <div className="flex w-full items-center justify-between gap-2">
+          <div className="flex w-full flex-wrap items-center justify-between gap-2">
             <span
               data-testid={`creator-applied-badge-${proposal.id}`}
               className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400"

@@ -42,20 +42,20 @@ function SectionHeader({
   rightAction?: React.ReactNode;
 }) {
   return (
-    <div className="flex h-8 items-center justify-between border-y border-border/60 bg-secondary/40 px-2.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground select-none">
+    <div className="flex min-h-8 items-center justify-between gap-1.5 border-y border-border/60 bg-secondary/40 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground select-none">
       <button
         type="button"
         onClick={onToggle}
-        className="flex flex-1 items-center gap-1.5 text-left hover:text-foreground"
+        className="flex min-w-0 flex-1 items-center gap-1.5 text-left hover:text-foreground"
       >
         {open ? (
           <ChevronDown className="h-3 w-3 shrink-0" />
         ) : (
           <ChevronRight className="h-3 w-3 shrink-0" />
         )}
-        <span>{title}</span>
+        <span className="truncate">{title}</span>
         {typeof count === "number" && (
-          <span className="rounded bg-background/80 px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+          <span className="shrink-0 rounded bg-background/80 px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
             {count}
           </span>
         )}
@@ -536,7 +536,7 @@ export function DebugPanel() {
   return (
     <div
       data-testid="dap-debug-panel"
-      className="flex h-full flex-col bg-background text-foreground"
+      className="flex h-full min-w-0 flex-col overflow-hidden bg-background text-foreground"
     >
       {/* Panel Header */}
       <div className="flex h-9 shrink-0 items-center justify-between gap-1.5 border-b border-border/60 px-3">
@@ -774,13 +774,13 @@ export function DebugPanel() {
         />
         {openWatch && (
           <div data-testid="dap-watch-section" className="space-y-1.5 px-2.5 py-2 text-xs">
-            <form onSubmit={(e) => void handleAddWatch(e)} className="flex gap-1">
+            <form onSubmit={(e) => void handleAddWatch(e)} className="flex min-w-0 gap-1">
               <Input
                 value={watchInput}
                 onChange={(e) => setWatchInput(e.target.value)}
                 placeholder="Add expression (e.g. x + y)"
                 data-testid="dap-watch-input"
-                className="h-8 flex-1 text-xs font-mono"
+                className="h-8 min-w-0 flex-1 text-xs font-mono"
               />
               <Button
                 type="submit"
@@ -1007,20 +1007,20 @@ export function DebugPanel() {
                 ))
               )}
             </div>
-            <form onSubmit={(e) => void handleConsoleEval(e)} className="flex gap-1">
+            <form onSubmit={(e) => void handleConsoleEval(e)} className="flex min-w-0 gap-1">
               <Input
                 value={consoleInput}
                 onChange={(e) => setConsoleInput(e.target.value)}
                 placeholder="Evaluate expression..."
                 data-testid="dap-console-input"
-                className="h-8 flex-1 font-mono text-xs"
+                className="h-8 min-w-0 flex-1 font-mono text-xs"
               />
               <Button
                 type="submit"
                 size="sm"
                 variant="secondary"
                 data-testid="dap-console-eval-btn"
-                className="h-8 px-2.5 text-xs"
+                className="h-8 shrink-0 px-2.5 text-xs"
               >
                 Eval
               </Button>

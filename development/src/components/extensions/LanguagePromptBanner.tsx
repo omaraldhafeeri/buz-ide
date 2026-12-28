@@ -44,9 +44,9 @@ export function LanguagePromptBanner({ filePath }: { filePath: string }) {
   return (
     <div
       data-testid="language-prompt-banner"
-      className="flex shrink-0 items-center justify-between gap-3 border-b border-border/60 bg-secondary/35 px-3 py-1.5 text-xs select-none"
+      className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-border/60 bg-secondary/35 px-3 py-1.5 text-xs select-none"
     >
-      <div className="flex min-w-0 items-center gap-2.5">
+      <div className="flex min-w-0 flex-1 items-center gap-2.5">
         <LanguageIcon id={missingExt.id} size="sm" className="h-6 w-6 rounded-md" />
         <div className="min-w-0 truncate">
           <span className="font-semibold text-foreground">{missingExt.name}</span>
