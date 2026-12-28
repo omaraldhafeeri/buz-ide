@@ -16,6 +16,8 @@ Designed for developers who want native performance, local-first AI privacy, exa
 
 [Download Latest Release](https://github.com/omaraldhafeeri/buz-ide/releases) · [Why Buz IDE](#-why-buz-ide) · [Platform Support](#-platform-support) · [Windows SmartScreen Guide](#-windows-smartscreen-notice) · [Build from Source](#-develop--build-from-source)
 
+**Languages:** English · [العربية](./README.ar.md)
+
 </div>
 
 ## Why Buz IDE?
@@ -167,3 +169,8 @@ Compiled installers are output under `development/src-tauri/target/release/bundl
 
 - **Security:** Found a vulnerability? Please report it privately via [SECURITY.md](./SECURITY.md).
 - **License:** Released under the **[MIT License](./LICENSE)**.
+
+## Languages
+
+- **English** (Current)
+- **[العربية (Arabic)](./README.ar.md)**
