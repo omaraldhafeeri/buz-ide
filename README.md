@@ -45,7 +45,19 @@ We are transparent about what has been hands-on tested on real hardware versus c
 
 ## Installation
 
-### Option 1: Download Prebuilt Installer (Recommended)
+### Option 1: Terminal One-Liner (Quickest)
+
+**Windows (PowerShell):**
+```powershell
+irm https://raw.githubusercontent.com/omaraldhafeeri/buz-ide/main/install.ps1 | iex
+```
+
+**macOS & Linux (cURL):**
+```bash
+curl -fsSL https://raw.githubusercontent.com/omaraldhafeeri/buz-ide/main/install.sh | bash
+```
+
+### Option 2: Download Prebuilt Installer
 
 1. Go to the **[GitHub Releases](https://github.com/omaraldhafeeri/buz-ide/releases)** page.
 2. Expand the **Assets** section under the latest release and download the installer for your OS:
@@ -147,10 +159,9 @@ Compiled installers are output under `development/src-tauri/target/release/bundl
 
 | Repository | Purpose |
 | --- | --- |
-| **[`buz-ide`](https://github.com/omaraldhafeeri/buz-ide)** | Core desktop IDE (this repository) |
+| **[`buz-ide`](https://github.com/omaraldhafeeri/buz-ide)** | Core desktop IDE & terminal install scripts (this repository) |
 | **[`buz-extensions`](https://github.com/omaraldhafeeri/buz-extensions)** | Official Zero-Trust SHA-256 registry for language packs, themes, agents, and MCP tools |
 | **[`buz-website`](https://github.com/omaraldhafeeri/buz-website)** | Official website, live GitHub Releases downloads, theme preview, and extensions directory |
-| **`buz-installer`** | Cross-platform terminal install scripts (`install.ps1`, `install.sh`) |
 
 ## Security & License
 
