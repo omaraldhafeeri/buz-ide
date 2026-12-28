@@ -518,9 +518,26 @@ mod tests {
         drop(pair.slave);
 
         let mut reader = pair.master.try_clone_reader().expect("reader");
-        let mut out = String::new();
-        let _ = reader.read_to_string(&mut out);
+        let reader_handle = std::thread::spawn(move || {
+            let mut out = String::new();
+            let mut buf = [0u8; 1024];
+            loop {
+                match reader.read(&mut buf) {
+                    Ok(0) | Err(_) => break,
+                    Ok(n) => {
+                        out.push_str(&String::from_utf8_lossy(&buf[..n]));
+                        if out.contains("BUZ_PTY_OK") {
+                            break;
+                        }
+                    }
+                }
+            }
+            out
+        });
+
         let _ = child.wait();
+        drop(pair.master);
+        let out = reader_handle.join().expect("reader thread");
 
         assert!(
             out.contains("BUZ_PTY_OK"),
