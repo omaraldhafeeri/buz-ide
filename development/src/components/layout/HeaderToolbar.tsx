@@ -417,7 +417,7 @@ export function HeaderToolbar() {
                   : "Check for Updates..."}
               </MenubarItem>
               <MenubarSeparator />
-              <MenubarItem disabled>Buz IDE v0.1.0</MenubarItem>
+              <MenubarItem disabled>Buz IDE v0.1.1</MenubarItem>
             </MenubarContent>
           </MenubarMenu>
         </Menubar>
