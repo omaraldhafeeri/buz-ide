@@ -56,20 +56,17 @@ We are transparent about what has been hands-on tested on real hardware versus c
 
 ### Windows SmartScreen Notice
 
-Because Buz IDE is an independent open-source Beta (`v0.1.0`) and does not yet have a paid Windows Authenticode EV certificate, **Microsoft Defender SmartScreen** will show a *"Windows protected your PC"* prompt the first time you run the installer.
+Because Buz IDE is an independent open-source Beta (`v0.1.0`) and does not yet have a paid Windows Authenticode EV certificate, **Microsoft Defender SmartScreen** will display a *"Windows protected your PC"* prompt the first time you run the installer.
 
 #### Windows 11
-<div align="center">
-<img src="./docs/assets/windows-11-smartscreen.svg" alt="Windows 11 SmartScreen guide: click More info then click Run anyway" width="100%" />
-</div>
+| Step 1 — Click **`More info`** | Step 2 — Click **`Run anyway`** |
+| :---: | :---: |
+| <img src="./docs/assets/smartscreen-win11-step1.png" alt="Windows 11 SmartScreen Step 1: Click More info" width="380" /> | <img src="./docs/assets/smartscreen-win11-step2.png" alt="Windows 11 SmartScreen Step 2: Click Run anyway" width="380" /> |
 
 #### Windows 10
-<div align="center">
-<img src="./docs/assets/windows-10-smartscreen.svg" alt="Windows 10 SmartScreen guide: click More info then click Run anyway" width="100%" />
-</div>
-
-1. Click **`More info`** in the SmartScreen dialog.
-2. Click **`Run anyway`** to start the installer.
+| Step 1 — Click **`More info`** | Step 2 — Click **`Run anyway`** |
+| :---: | :---: |
+| <img src="./docs/assets/smartscreen-win10-step1.png" alt="Windows 10 SmartScreen Step 1: Click More info" width="380" /> | <img src="./docs/assets/smartscreen-win10-step2.png" alt="Windows 10 SmartScreen Step 2: Click Run anyway" width="380" /> |
 
 **Verify before you run:** Every official release installer is compiled automatically on **GitHub Actions** directly from this public repository. You can verify the file's SHA-256 hash in PowerShell before running it:
 
