@@ -298,6 +298,8 @@ fn extract_openai_usage_from_value(parsed: &Value) -> Option<LlmUsage> {
         .get("prompt_tokens_details")
         .and_then(|d| d.get("cached_tokens"))
         .and_then(|v| v.as_u64())
+        .or_else(|| u.get("cache_read_input_tokens").and_then(|v| v.as_u64()))
+        .or_else(|| u.get("cached_tokens").and_then(|v| v.as_u64()))
         .and_then(|n| u32::try_from(n).ok());
     Some(LlmUsage {
         prompt_tokens: prompt,

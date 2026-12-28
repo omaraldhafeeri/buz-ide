@@ -500,9 +500,20 @@ mod tests {
             })
             .expect("openpty");
 
-        let mut cmd = CommandBuilder::new("/bin/sh");
-        cmd.arg("-c");
-        cmd.arg("echo BUZ_PTY_OK");
+        #[cfg(windows)]
+        let cmd = {
+            let mut c = CommandBuilder::new("cmd.exe");
+            c.arg("/C");
+            c.arg("echo BUZ_PTY_OK");
+            c
+        };
+        #[cfg(not(windows))]
+        let cmd = {
+            let mut c = CommandBuilder::new("/bin/sh");
+            c.arg("-c");
+            c.arg("echo BUZ_PTY_OK");
+            c
+        };
         let mut child = pair.slave.spawn_command(cmd).expect("spawn");
         drop(pair.slave);
 

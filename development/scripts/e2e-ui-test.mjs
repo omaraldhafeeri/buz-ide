@@ -344,7 +344,7 @@ async function main() {
     await setViewport(1280, 800);
     // Mark onboarding completed so workspace tests run directly
     await cdp.send("Page.addScriptToEvaluateOnNewDocument", {
-      source: `localStorage.setItem("buz-onboarding-completed", "true");`,
+      source: `localStorage.setItem("buz.onboarding.completed", "1");`,
     });
     await cdp.send("Page.navigate", { url: appUrl });
     for (let i = 0; i < 40; i++) {
@@ -432,7 +432,7 @@ async function main() {
       console.log("  [Info] Localhost blocked by sandbox browser policy -> running compiled-CSS Chromium layout harness.");
     }
 
-    // Dismiss onboarding if still visible and open a file to enter WorkspaceLayout
+    // Dismiss onboarding if still visible and open the demo workspace to enter WorkspaceLayout
     await evalInPage(
       cdp,
       `(async () => {
@@ -441,14 +441,17 @@ async function main() {
         );
         if (skip) skip.click();
         await new Promise((r) => setTimeout(r, 200));
-        // Press Ctrl+N to open NewFilePalette and pick Java or first template
-        window.dispatchEvent(new KeyboardEvent("keydown", { key: "n", ctrlKey: true, bubbles: true }));
-        await new Promise((r) => setTimeout(r, 250));
-        const javaBtn = Array.from(document.querySelectorAll("button")).find(
-          (b) => /Java|Python|TypeScript|Blank File/i.test(b.textContent || "")
+        // Click "Open Folder" on WelcomeTab (browser preview mode opens /demo-project)
+        const openFolderBtn = Array.from(document.querySelectorAll("button")).find(
+          (b) => /Open Folder|فتح مجلد/i.test(b.textContent || "")
         );
-        if (javaBtn) javaBtn.click();
-        await new Promise((r) => setTimeout(r, 350));
+        if (openFolderBtn) {
+          openFolderBtn.click();
+        }
+        for (let i = 0; i < 30; i++) {
+          if (document.querySelector('[aria-label="Activity Bar"]')) break;
+          await new Promise((r) => setTimeout(r, 150));
+        }
         // Open Extensions sidebar so Left Sidebar + Editor + Right Panel are all active simultaneously
         const extBtn = document.querySelector('[data-testid="activity-extensions"]');
         if (extBtn) extBtn.click();

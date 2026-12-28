@@ -715,7 +715,10 @@ mod tests {
         // Modify tracked file and discard changes
         std::fs::write(root.join("hello.txt"), "modified\n").unwrap();
         git_discard(&root, "hello.txt", false).unwrap();
-        assert_eq!(std::fs::read_to_string(root.join("hello.txt")).unwrap(), "line1\nline2\n");
+        let restored = std::fs::read_to_string(root.join("hello.txt"))
+            .unwrap()
+            .replace("\r\n", "\n");
+        assert_eq!(restored, "line1\nline2\n");
 
         // Discard untracked file removes it
         std::fs::write(root.join("temp.tmp"), "junk").unwrap();

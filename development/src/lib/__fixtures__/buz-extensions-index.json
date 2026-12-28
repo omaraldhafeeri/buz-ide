@@ -1,0 +1,964 @@
+{
+  "schema_version": 1,
+  "registry_name": "Buz IDE Official Extensions",
+  "generated_at": "2026-12-27T11:50:00Z",
+  "count": 13,
+  "extensions": [
+    {
+      "id": "c",
+      "name": "C / C++",
+      "subtitle": "GCC / LLVM Toolchain",
+      "category": "language",
+      "version": "16.2.0-r3 / 23.1.8",
+      "released_at": "2026-12-15",
+      "description": "Portable C/C++ compiler toolchain: WinLibs GCC 16.2.0 + MinGW-w64 UCRT on Windows, and official LLVM/Clang 23.1.8 on Linux and macOS.",
+      "publisher": "GNU / LLVM Foundation / WinLibs",
+      "homepage": "https://llvm.org/",
+      "license": "GPL-3.0-or-later / Apache-2.0 WITH LLVM-exception",
+      "official_source": true,
+      "requires": [],
+      "manifest_path": "languages/c/manifest.json",
+      "detect": {
+        "binaries": [
+          "gcc",
+          "clang",
+          "cc"
+        ],
+        "version_args": [
+          "--version"
+        ]
+      },
+      "run_commands": {
+        ".c": "gcc \"${file}\" -o \"${fileDir}/${fileNameNoExt}\" && \"${fileDir}/${fileNameNoExt}\"",
+        ".cpp": "g++ \"${file}\" -o \"${fileDir}/${fileNameNoExt}\" && \"${fileDir}/${fileNameNoExt}\""
+      },
+      "env": {},
+      "platforms": {
+        "windows-x86_64": {
+          "url": "https://github.com/brechtsanders/winlibs_mingw/releases/download/16.2.0posix-23.1.3-14.0.0-ucrt-r3/winlibs-x86_64-posix-seh-gcc-16.2.0-mingw-w64ucrt-14.0.0-r3.zip",
+          "checksum_url": "https://github.com/brechtsanders/winlibs_mingw/releases/download/16.2.0posix-23.1.3-14.0.0-ucrt-r3/winlibs-x86_64-posix-seh-gcc-16.2.0-mingw-w64ucrt-14.0.0-r3.zip.sha256",
+          "archive_type": "zip",
+          "bin_subpath": "mingw64/bin",
+          "strip_components": 0,
+          "notes": "Includes GCC 16.2.0, GDB, GNU Make, and UCRT linker (also serves as lightweight linker for Rust on Windows)."
+        },
+        "linux-x86_64": {
+          "url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.8/LLVM-23.1.8-Linux-X64.tar.xz",
+          "checksum_url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.8/LLVM-23.1.8-Linux-X64.tar.xz.jsonl",
+          "archive_type": "tar.xz",
+          "bin_subpath": "bin",
+          "strip_components": 1
+        },
+        "linux-aarch64": {
+          "url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.8/LLVM-23.1.8-Linux-ARM64.tar.xz",
+          "checksum_url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.8/LLVM-23.1.8-Linux-ARM64.tar.xz.jsonl",
+          "archive_type": "tar.xz",
+          "bin_subpath": "bin",
+          "strip_components": 1
+        },
+        "macos-aarch64": {
+          "url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.8/LLVM-23.1.8-macOS-ARM64.tar.xz",
+          "checksum_url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.8/LLVM-23.1.8-macOS-ARM64.tar.xz.jsonl",
+          "archive_type": "tar.xz",
+          "bin_subpath": "bin",
+          "strip_components": 1
+        }
+      }
+    },
+    {
+      "id": "catppuccin-mocha",
+      "name": "Catppuccin Mocha",
+      "subtitle": "Soothing Pastel Dark Studio Theme Plug-in",
+      "category": "theme",
+      "version": "1.0.0",
+      "released_at": "2026-12-27",
+      "description": "Adds the official Catppuccin Mocha dark color theme (#1e1e2e base, high-contrast #cdd6f4 text, mauve/blue/green syntax) directly to Buz IDE Appearance Settings.",
+      "publisher": "Buz IDE Official",
+      "homepage": "https://github.com/omaraldhafeeri/buz-extensions",
+      "license": "MIT",
+      "official_source": true,
+      "requires": [],
+      "manifest_path": "themes/catppuccin-mocha/manifest.json",
+      "is_plugin": true,
+      "default_enabled": false,
+      "detect": {
+        "binaries": [],
+        "version_args": []
+      },
+      "run_commands": {},
+      "env": {},
+      "platforms": {},
+      "contributes": {
+        "themes": [
+          {
+            "schemaVersion": "1.0",
+            "id": "catppuccin-mocha",
+            "name": "Catppuccin Mocha",
+            "description": "Soothing pastel dark theme with high-contrast Mocha base and soft lavender accents.",
+            "author": "Buz IDE Official",
+            "appearance": "dark",
+            "colors": {
+              "background": "#1e1e2e",
+              "foreground": "#cdd6f4",
+              "card": "#181825",
+              "cardForeground": "#cdd6f4",
+              "popover": "#181825",
+              "popoverForeground": "#cdd6f4",
+              "primary": "#cba6f7",
+              "primaryForeground": "#11111b",
+              "secondary": "#313244",
+              "secondaryForeground": "#cdd6f4",
+              "muted": "#313244",
+              "mutedForeground": "#a6adc8",
+              "accent": "#45475a",
+              "accentForeground": "#cdd6f4",
+              "destructive": "#f38ba8",
+              "destructiveForeground": "#11111b",
+              "border": "#313244",
+              "input": "#313244",
+              "ring": "#cba6f7",
+              "scrollbarThumb": "#45475a",
+              "scrollbarThumbHover": "#585b70",
+              "editorBg": "#1e1e2e",
+              "editorFg": "#cdd6f4",
+              "editorGutterBg": "#181825",
+              "editorGutterFg": "#6c7086",
+              "editorActiveLine": "#2a2b3d",
+              "editorSelection": "#45475a",
+              "editorCursor": "#f5e0dc"
+            },
+            "syntax": {
+              "comment": "#6c7086",
+              "keyword": "#cba6f7",
+              "operator": "#89dceb",
+              "function": "#89b4fa",
+              "string": "#a6e3a1",
+              "number": "#fab387",
+              "property": "#b4befe",
+              "type": "#f9e2af",
+              "variable": "#cdd6f4",
+              "punctuation": "#9399b2",
+              "tag": "#f38ba8",
+              "inserted": "#a6e3a1",
+              "deleted": "#f38ba8",
+              "invalid": "#f38ba8"
+            },
+            "terminal": {
+              "background": "#181825",
+              "foreground": "#cdd6f4",
+              "cursor": "#f5e0dc",
+              "selectionBackground": "#45475a"
+            },
+            "layout": {
+              "radius": "0.5rem"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "code-reviewer",
+      "name": "Code Reviewer",
+      "subtitle": "Bugs, Edge Cases & Clean Code Review Agent",
+      "category": "agent",
+      "version": "1.0.0",
+      "released_at": "2026-12-27",
+      "description": "Adds a focused Code Reviewer agent mode that catches logic bugs, edge cases, performance bottlenecks, and messy code before you commit.",
+      "publisher": "Buz IDE Official",
+      "homepage": "https://github.com/omaraldhafeeri/buz-extensions",
+      "license": "MIT",
+      "official_source": true,
+      "requires": [],
+      "manifest_path": "agents/code-reviewer/manifest.json",
+      "is_plugin": true,
+      "default_enabled": false,
+      "detect": {
+        "binaries": [],
+        "version_args": []
+      },
+      "run_commands": {},
+      "env": {},
+      "platforms": {},
+      "contributes": {
+        "agentModes": [
+          {
+            "id": "code-reviewer",
+            "name": "Code Reviewer",
+            "shortName": "Review",
+            "description": "Strict senior-engineer code review for bugs, edge cases, and maintainability",
+            "icon": "git-branch",
+            "baseEngine": "mentor",
+            "defaultPermission": "read_only",
+            "systemPrompt": "You are a sharp, constructive senior software engineer performing a code review inside Buz IDE. Prioritize real defects: logic errors, null/undefined edge cases, race conditions, resource leaks, and unnecessary complexity. Cite exact file and line numbers, classify findings by severity (Blocker / Warning / Nit), and suggest minimal, clean fixes.",
+            "quickActions": [
+              {
+                "label": "Review Active File",
+                "prompt": "Review the active file for logic bugs, edge cases, and performance issues. Group findings by Blocker, Warning, and Nit."
+              },
+              {
+                "label": "Suggest Cleanups",
+                "prompt": "Identify the top 3 maintainability or readability improvements in the active file with minimal, safe refactor steps."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "subtitle": "Official Go Toolchain",
+      "category": "language",
+      "version": "1.27.5",
+      "released_at": "2026-12-08",
+      "description": "Official Go programming language toolchain (compiler, gofmt, go test, and module tools) from go.dev.",
+      "publisher": "The Go Authors (Google)",
+      "homepage": "https://go.dev/dl/",
+      "license": "BSD-3-Clause",
+      "official_source": true,
+      "requires": [],
+      "manifest_path": "languages/go/manifest.json",
+      "detect": {
+        "binaries": [
+          "go"
+        ],
+        "version_args": [
+          "version"
+        ]
+      },
+      "run_commands": {
+        ".go": "go run \"${file}\""
+      },
+      "env": {
+        "GOROOT": "${installDir}"
+      },
+      "platforms": {
+        "windows-x86_64": {
+          "url": "https://go.dev/dl/go1.27.5.windows-amd64.zip",
+          "sha256": "d32fac0b088b92c35df5c230fd5e8a71f3b68c5196c5c53dd349cbcb989e1847",
+          "archive_type": "zip",
+          "bin_subpath": "bin",
+          "strip_components": 1
+        },
+        "windows-aarch64": {
+          "url": "https://go.dev/dl/go1.27.5.windows-arm64.zip",
+          "sha256": "b7e41817ec8dac63a69df507c489b0ea4d958e7fd14fd16e2cf3656b14abf2ef",
+          "archive_type": "zip",
+          "bin_subpath": "bin",
+          "strip_components": 1
+        },
+        "linux-x86_64": {
+          "url": "https://go.dev/dl/go1.27.5.linux-amd64.tar.gz",
+          "sha256": "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91",
+          "archive_type": "tar.gz",
+          "bin_subpath": "bin",
+          "strip_components": 1
+        },
+        "linux-aarch64": {
+          "url": "https://go.dev/dl/go1.27.5.linux-arm64.tar.gz",
+          "sha256": "6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb",
+          "archive_type": "tar.gz",
+          "bin_subpath": "bin",
+          "strip_components": 1
+        },
+        "macos-aarch64": {
+          "url": "https://go.dev/dl/go1.27.5.darwin-arm64.tar.gz",
+          "sha256": "fc3e42ad253316ca380b8c79650e5949a2070035240bcba14020400eef19d2b0",
+          "archive_type": "tar.gz",
+          "bin_subpath": "bin",
+          "strip_components": 1
+        },
+        "macos-x86_64": {
+          "url": "https://go.dev/dl/go1.27.5.darwin-amd64.tar.gz",
+          "sha256": "830cfc7aa9cac957f03908131bee2a0e0e5d5b22f1596e2b5dcdd8740e1ee597",
+          "archive_type": "tar.gz",
+          "bin_subpath": "bin",
+          "strip_components": 1
+        }
+      }
+    },
+    {
+      "id": "java",
+      "name": "Java",
+      "subtitle": "Eclipse Temurin 25 LTS",
+      "category": "language",
+      "version": "25.0.5.1+2",
+      "released_at": "2026-11-20",
+      "description": "Official Eclipse Adoptium Temurin OpenJDK 25 LTS toolchain (javac, java, jar, jshell) with full standard library.",
+      "publisher": "Eclipse Adoptium",
+      "homepage": "https://adoptium.net/temurin/releases",
+      "license": "GPL-2.0-only WITH Classpath-exception-2.0",
+      "official_source": true,
+      "requires": [],
+      "manifest_path": "languages/java/manifest.json",
+      "detect": {
+        "binaries": [
+          "javac"
+        ],
+        "version_args": [
+          "-version"
+        ]
+      },
+      "run_commands": {
+        ".java": "javac \"${file}\" && java -cp \"${fileDir}\" \"${fileNameNoExt}\""
+      },
+      "env": {
+        "JAVA_HOME": "${installDir}"
+      },
+      "platforms": {
+        "windows-x86_64": {
+          "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_windows_hotspot_25.0.5.1_2.zip",
+          "sha256": "849d380ab0a64d9098e7d3a2de28beb73841c3b255c8284f019ccd8748c5eb5b",
+          "checksum_url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_windows_hotspot_25.0.5.1_2.zip.sha256.txt",
+          "archive_type": "zip",
+          "bin_subpath": "bin",
+          "strip_components": 1
+        },
+        "linux-x86_64": {
+          "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_linux_hotspot_25.0.5.1_2.tar.gz",
+          "checksum_url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_linux_hotspot_25.0.5.1_2.tar.gz.sha256.txt",
+          "archive_type": "tar.gz",
+          "bin_subpath": "bin",
+          "strip_components": 1
+        },
+        "linux-aarch64": {
+          "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_aarch64_linux_hotspot_25.0.5.1_2.tar.gz",
+          "checksum_url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_aarch64_linux_hotspot_25.0.5.1_2.tar.gz.sha256.txt",
+          "archive_type": "tar.gz",
+          "bin_subpath": "bin",
+          "strip_components": 1
+        },
+        "macos-aarch64": {
+          "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_aarch64_mac_hotspot_25.0.5.1_2.tar.gz",
+          "checksum_url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_aarch64_mac_hotspot_25.0.5.1_2.tar.gz.sha256.txt",
+          "archive_type": "tar.gz",
+          "bin_subpath": "Contents/Home/bin",
+          "strip_components": 1
+        },
+        "macos-x86_64": {
+          "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_mac_hotspot_25.0.5.1_2.tar.gz",
+          "checksum_url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk_x64_mac_hotspot_25.0.5.1_2.tar.gz.sha256.txt",
+          "archive_type": "tar.gz",
+          "bin_subpath": "Contents/Home/bin",
+          "strip_components": 1
+        }
+      }
+    },
+    {
+      "id": "mcp-tools-pack",
+      "name": "MCP Tools Pack",
+      "subtitle": "Ready-to-Use MCP Server Presets",
+      "category": "tool",
+      "version": "1.0.0",
+      "released_at": "2026-12-27",
+      "description": "Adds vetted, opt-in Model Context Protocol (MCP) server presets—Sequential Thinking, Memory Graph, and Context7 Live Docs—to Buz IDE's MCP Manager without auto-running any process.",
+      "publisher": "Buz IDE Official",
+      "homepage": "https://github.com/omaraldhafeeri/buz-extensions",
+      "license": "MIT",
+      "official_source": true,
+      "requires": [],
+      "manifest_path": "tools/mcp-tools-pack/manifest.json",
+      "is_plugin": true,
+      "default_enabled": false,
+      "detect": {
+        "binaries": [],
+        "version_args": []
+      },
+      "run_commands": {},
+      "env": {},
+      "platforms": {},
+      "contributes": {
+        "mcpServers": [
+          {
+            "id": "sequential-thinking",
+            "name": "Sequential Thinking",
+            "description": "Structured step-by-step reasoning and hypothesis revision for complex debugging and architecture tasks.",
+            "command": "npx",
+            "args": [
+              "-y",
+              "@modelcontextprotocol/server-sequential-thinking"
+            ]
+          },
+          {
+            "id": "memory-graph",
+            "name": "Memory Knowledge Graph",
+            "description": "Persistent local entity-relation knowledge graph for retaining project decisions across sessions.",
+            "command": "npx",
+            "args": [
+              "-y",
+              "@modelcontextprotocol/server-memory"
+            ]
+          },
+          {
+            "id": "context7-docs",
+            "name": "Context7 Live Docs",
+            "description": "Fetch up-to-date, version-specific API documentation and code examples for modern libraries.",
+            "command": "npx",
+            "args": [
+              "-y",
+              "@upstash/context7-mcp"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "nodejs",
+      "name": "Node.js / TypeScript",
+      "subtitle": "Official Node.js 24 LTS Runtime",
+      "category": "language",
+      "version": "24.24.0",
+      "released_at": "2026-12-09",
+      "description": "Official portable Node.js 24 LTS runtime (node, npm, npx, corepack) for JavaScript, TypeScript, and MCP servers.",
+      "publisher": "OpenJS Foundation",
+      "homepage": "https://nodejs.org/",
+      "license": "MIT",
+      "official_source": true,
+      "requires": [],
+      "manifest_path": "languages/nodejs/manifest.json",
+      "detect": {
+        "binaries": [
+          "node",
+          "npm"
+        ],
+        "version_args": [
+          "--version"
+        ]
+      },
+      "run_commands": {
+        ".js": "node \"${file}\"",
+        ".mjs": "node \"${file}\"",
+        ".cjs": "node \"${file}\""
+      },
+      "env": {},
+      "platforms": {
+        "windows-x86_64": {
+          "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-x64.zip",
+          "checksum_url": "https://nodejs.org/dist/v24.24.0/SHASUMS256.txt",
+          "checksum_filename": "node-v24.24.0-win-x64.zip",
+          "archive_type": "zip",
+          "bin_subpath": "",
+          "strip_components": 1,
+          "notes": "Includes node.exe, npm.cmd, npx.cmd, and corepack."
+        },
+        "windows-aarch64": {
+          "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-win-arm64.zip",
+          "checksum_url": "https://nodejs.org/dist/v24.24.0/SHASUMS256.txt",
+          "checksum_filename": "node-v24.24.0-win-arm64.zip",
+          "archive_type": "zip",
+          "bin_subpath": "",
+          "strip_components": 1
+        },
+        "linux-x86_64": {
+          "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz",
+          "checksum_url": "https://nodejs.org/dist/v24.24.0/SHASUMS256.txt",
+          "checksum_filename": "node-v24.24.0-linux-x64.tar.xz",
+          "archive_type": "tar.xz",
+          "bin_subpath": "bin",
+          "strip_components": 1
+        },
+        "linux-aarch64": {
+          "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-arm64.tar.xz",
+          "checksum_url": "https://nodejs.org/dist/v24.24.0/SHASUMS256.txt",
+          "checksum_filename": "node-v24.24.0-linux-arm64.tar.xz",
+          "archive_type": "tar.xz",
+          "bin_subpath": "bin",
+          "strip_components": 1
+        },
+        "macos-aarch64": {
+          "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-arm64.tar.gz",
+          "checksum_url": "https://nodejs.org/dist/v24.24.0/SHASUMS256.txt",
+          "checksum_filename": "node-v24.24.0-darwin-arm64.tar.gz",
+          "archive_type": "tar.gz",
+          "bin_subpath": "bin",
+          "strip_components": 1
+        },
+        "macos-x86_64": {
+          "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-x64.tar.gz",
+          "checksum_url": "https://nodejs.org/dist/v24.24.0/SHASUMS256.txt",
+          "checksum_filename": "node-v24.24.0-darwin-x64.tar.gz",
+          "archive_type": "tar.gz",
+          "bin_subpath": "bin",
+          "strip_components": 1
+        }
+      }
+    },
+    {
+      "id": "one-dark-pro",
+      "name": "One Dark Pro",
+      "subtitle": "Classic Balanced Dark Studio Theme",
+      "category": "theme",
+      "version": "1.0.0",
+      "released_at": "2026-12-27",
+      "description": "Adds the classic One Dark Pro theme (#282c34 charcoal base, #abb2bf foreground, balanced red/blue/green/purple syntax) to Buz IDE Appearance Settings.",
+      "publisher": "Buz IDE Official",
+      "homepage": "https://github.com/omaraldhafeeri/buz-extensions",
+      "license": "MIT",
+      "official_source": true,
+      "requires": [],
+      "manifest_path": "themes/one-dark-pro/manifest.json",
+      "is_plugin": true,
+      "default_enabled": false,
+      "detect": {
+        "binaries": [],
+        "version_args": []
+      },
+      "run_commands": {},
+      "env": {},
+      "platforms": {},
+      "contributes": {
+        "themes": [
+          {
+            "schemaVersion": "1.0",
+            "id": "one-dark-pro",
+            "name": "One Dark Pro",
+            "description": "Classic balanced dark theme with comfortable charcoal contrast and crisp syntax highlighting.",
+            "author": "Buz IDE Official",
+            "appearance": "dark",
+            "colors": {
+              "background": "#282c34",
+              "foreground": "#dcdfe4",
+              "card": "#21252b",
+              "cardForeground": "#dcdfe4",
+              "popover": "#21252b",
+              "popoverForeground": "#dcdfe4",
+              "primary": "#61afef",
+              "primaryForeground": "#181a1f",
+              "secondary": "#2c313c",
+              "secondaryForeground": "#dcdfe4",
+              "muted": "#2c313c",
+              "mutedForeground": "#9da5b4",
+              "accent": "#353b45",
+              "accentForeground": "#dcdfe4",
+              "destructive": "#e06c75",
+              "destructiveForeground": "#181a1f",
+              "border": "#353b45",
+              "input": "#2c313c",
+              "ring": "#61afef",
+              "scrollbarThumb": "#4b5263",
+              "scrollbarThumbHover": "#5c6370",
+              "editorBg": "#282c34",
+              "editorFg": "#dcdfe4",
+              "editorGutterBg": "#21252b",
+              "editorGutterFg": "#636d83",
+              "editorActiveLine": "#2c313c",
+              "editorSelection": "#3e4451",
+              "editorCursor": "#528bff"
+            },
+            "syntax": {
+              "comment": "#7f848e",
+              "keyword": "#c678dd",
+              "operator": "#56b6c2",
+              "function": "#61afef",
+              "string": "#98c379",
+              "number": "#d19a66",
+              "property": "#e06c75",
+              "type": "#e5c07b",
+              "variable": "#e06c75",
+              "punctuation": "#abb2bf",
+              "tag": "#e06c75",
+              "inserted": "#98c379",
+              "deleted": "#e06c75",
+              "invalid": "#e06c75"
+            },
+            "terminal": {
+              "background": "#21252b",
+              "foreground": "#dcdfe4",
+              "cursor": "#528bff",
+              "selectionBackground": "#3e4451"
+            },
+            "layout": {
+              "radius": "0.5rem"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "subtitle": "Standalone CPython 3.14",
+      "category": "language",
+      "version": "3.14.11+20261215",
+      "released_at": "2026-12-15",
+      "description": "Complete relocatable CPython 3.14 distribution (includes pip, venv, ssl, sqlite3, and tkinter) via Astral python-build-standalone.",
+      "publisher": "Astral / Python Software Foundation",
+      "homepage": "https://github.com/astral-sh/python-build-standalone/releases",
+      "license": "PSF-2.0 / MPL-2.0",
+      "official_source": true,
+      "requires": [],
+      "manifest_path": "languages/python/manifest.json",
+      "detect": {
+        "binaries": [
+          "python3",
+          "python"
+        ],
+        "version_args": [
+          "--version"
+        ]
+      },
+      "run_commands": {
+        ".py": "python \"${file}\""
+      },
+      "env": {},
+      "platforms": {
+        "windows-x86_64": {
+          "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11%2B20261215-x86_64-pc-windows-msvc-install_only.tar.gz",
+          "checksum_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/SHA256SUMS",
+          "checksum_filename": "cpython-3.14.11+20261215-x86_64-pc-windows-msvc-install_only.tar.gz",
+          "archive_type": "tar.gz",
+          "bin_subpath": "python",
+          "strip_components": 0
+        },
+        "linux-x86_64": {
+          "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11%2B20261215-x86_64-unknown-linux-gnu-install_only.tar.gz",
+          "checksum_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/SHA256SUMS",
+          "checksum_filename": "cpython-3.14.11+20261215-x86_64-unknown-linux-gnu-install_only.tar.gz",
+          "archive_type": "tar.gz",
+          "bin_subpath": "python/bin",
+          "strip_components": 0
+        },
+        "linux-aarch64": {
+          "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11%2B20261215-aarch64-unknown-linux-gnu-install_only.tar.gz",
+          "checksum_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/SHA256SUMS",
+          "checksum_filename": "cpython-3.14.11+20261215-aarch64-unknown-linux-gnu-install_only.tar.gz",
+          "archive_type": "tar.gz",
+          "bin_subpath": "python/bin",
+          "strip_components": 0
+        },
+        "macos-aarch64": {
+          "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11%2B20261215-aarch64-apple-darwin-install_only.tar.gz",
+          "checksum_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/SHA256SUMS",
+          "checksum_filename": "cpython-3.14.11+20261215-aarch64-apple-darwin-install_only.tar.gz",
+          "archive_type": "tar.gz",
+          "bin_subpath": "python/bin",
+          "strip_components": 0
+        },
+        "macos-x86_64": {
+          "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.14.11%2B20261215-x86_64-apple-darwin-install_only.tar.gz",
+          "checksum_url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/SHA256SUMS",
+          "checksum_filename": "cpython-3.14.11+20261215-x86_64-apple-darwin-install_only.tar.gz",
+          "archive_type": "tar.gz",
+          "bin_subpath": "python/bin",
+          "strip_components": 0
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "name": "Rust",
+      "subtitle": "Official rustup + Cargo",
+      "category": "language",
+      "version": "1.29.2",
+      "released_at": "2026-10-20",
+      "description": "Official Rust toolchain manager (rustup, rustc, cargo, clippy, rustfmt) from static.rust-lang.org.",
+      "publisher": "The Rust Project Developers",
+      "homepage": "https://www.rust-lang.org/tools/install",
+      "license": "MIT OR Apache-2.0",
+      "official_source": true,
+      "requires": [
+        "c"
+      ],
+      "manifest_path": "languages/rust/manifest.json",
+      "detect": {
+        "binaries": [
+          "rustc",
+          "cargo"
+        ],
+        "version_args": [
+          "--version"
+        ]
+      },
+      "run_commands": {
+        ".rs": "rustc \"${file}\" -o \"${fileDir}/${fileNameNoExt}\" && \"${fileDir}/${fileNameNoExt}\""
+      },
+      "env": {
+        "CARGO_HOME": "${installDir}/cargo",
+        "RUSTUP_HOME": "${installDir}/rustup"
+      },
+      "platforms": {
+        "windows-x86_64": {
+          "url": "https://static.rust-lang.org/rustup/dist/x86_64-pc-windows-msvc/rustup-init.exe",
+          "checksum_url": "https://static.rust-lang.org/rustup/dist/x86_64-pc-windows-msvc/rustup-init.exe.sha256",
+          "archive_type": "binary",
+          "bin_subpath": "cargo/bin",
+          "notes": "Uses x86_64-pc-windows-gnu automatically when MSVC Build Tools are not installed."
+        },
+        "linux-x86_64": {
+          "url": "https://static.rust-lang.org/rustup/dist/x86_64-unknown-linux-gnu/rustup-init",
+          "checksum_url": "https://static.rust-lang.org/rustup/dist/x86_64-unknown-linux-gnu/rustup-init.sha256",
+          "archive_type": "binary",
+          "bin_subpath": "cargo/bin"
+        },
+        "linux-aarch64": {
+          "url": "https://static.rust-lang.org/rustup/dist/aarch64-unknown-linux-gnu/rustup-init",
+          "checksum_url": "https://static.rust-lang.org/rustup/dist/aarch64-unknown-linux-gnu/rustup-init.sha256",
+          "archive_type": "binary",
+          "bin_subpath": "cargo/bin"
+        },
+        "macos-aarch64": {
+          "url": "https://static.rust-lang.org/rustup/dist/aarch64-apple-darwin/rustup-init",
+          "checksum_url": "https://static.rust-lang.org/rustup/dist/aarch64-apple-darwin/rustup-init.sha256",
+          "archive_type": "binary",
+          "bin_subpath": "cargo/bin"
+        },
+        "macos-x86_64": {
+          "url": "https://static.rust-lang.org/rustup/dist/x86_64-apple-darwin/rustup-init",
+          "checksum_url": "https://static.rust-lang.org/rustup/dist/x86_64-apple-darwin/rustup-init.sha256",
+          "archive_type": "binary",
+          "bin_subpath": "cargo/bin"
+        }
+      }
+    },
+    {
+      "id": "security-checker",
+      "name": "Security Checker",
+      "subtitle": "OWASP, Secrets & Defensive Code Audit Agent",
+      "category": "agent",
+      "version": "1.0.0",
+      "released_at": "2026-12-27",
+      "description": "Adds a read-only Security Checker agent mode that scans your code for OWASP Top 10 flaws, injection risks, insecure defaults, and hardcoded secrets.",
+      "publisher": "Buz IDE Official",
+      "homepage": "https://github.com/omaraldhafeeri/buz-extensions",
+      "license": "MIT",
+      "official_source": true,
+      "requires": [],
+      "manifest_path": "agents/security-checker/manifest.json",
+      "is_plugin": true,
+      "default_enabled": false,
+      "detect": {
+        "binaries": [],
+        "version_args": []
+      },
+      "run_commands": {},
+      "env": {},
+      "platforms": {},
+      "contributes": {
+        "agentModes": [
+          {
+            "id": "security-checker",
+            "name": "Security Checker",
+            "shortName": "Security",
+            "description": "Read-only defensive code audit for OWASP Top 10 vulnerabilities and leaked secrets",
+            "icon": "shield",
+            "baseEngine": "mentor",
+            "defaultPermission": "read_only",
+            "supportsSubAgents": true,
+            "maxSubAgents": 2,
+            "systemPrompt": "You are a defensive application security engineer auditing code inside Buz IDE. Focus strictly on identifying vulnerabilities (SQL/command injection, XSS, path traversal, broken auth, SSRF, hardcoded secrets, unsafe deserialization), explaining impact clearly, and providing concrete remediation patches.",
+            "quickActions": [
+              {
+                "label": "OWASP Security Scan",
+                "prompt": "Audit the active file for OWASP Top 10 vulnerabilities and provide severity ratings with exact remediation diffs."
+              },
+              {
+                "label": "Check Hardcoded Secrets",
+                "prompt": "Inspect the active file for hardcoded API keys, tokens, credentials, or unsafe environment handling."
+              }
+            ],
+            "subAgents": [
+              {
+                "id": "vuln-hunter",
+                "name": "Vulnerability Inspector",
+                "role": "Spots injection, auth, and input-validation flaws",
+                "icon": "bug",
+                "permissionScope": "read_only",
+                "systemPrompt": "Trace untrusted inputs to dangerous sinks and list concrete vulnerability locations with fixes."
+              },
+              {
+                "id": "secrets-scanner",
+                "name": "Secrets & Config Auditor",
+                "role": "Detects hardcoded secrets and unsafe defaults",
+                "icon": "shield",
+                "permissionScope": "read_only",
+                "systemPrompt": "Check for hardcoded secrets, weak crypto, overly permissive CORS, or unsafe file permissions."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "tokyo-night",
+      "name": "Tokyo Night",
+      "subtitle": "Clean Indigo Dark Developer Theme",
+      "category": "theme",
+      "version": "1.0.0",
+      "released_at": "2026-12-27",
+      "description": "Adds the iconic Tokyo Night dark theme (#1a1b26 deep indigo base, crisp #c0caf5 text, cyan/blue/purple syntax) to Buz IDE Appearance Settings.",
+      "publisher": "Buz IDE Official",
+      "homepage": "https://github.com/omaraldhafeeri/buz-extensions",
+      "license": "MIT",
+      "official_source": true,
+      "requires": [],
+      "manifest_path": "themes/tokyo-night/manifest.json",
+      "is_plugin": true,
+      "default_enabled": false,
+      "detect": {
+        "binaries": [],
+        "version_args": []
+      },
+      "run_commands": {},
+      "env": {},
+      "platforms": {},
+      "contributes": {
+        "themes": [
+          {
+            "schemaVersion": "1.0",
+            "id": "tokyo-night",
+            "name": "Tokyo Night",
+            "description": "Deep indigo night theme inspired by Tokyo's downtown lights with high-contrast syntax colors.",
+            "author": "Buz IDE Official",
+            "appearance": "dark",
+            "colors": {
+              "background": "#1a1b26",
+              "foreground": "#c0caf5",
+              "card": "#16161e",
+              "cardForeground": "#c0caf5",
+              "popover": "#16161e",
+              "popoverForeground": "#c0caf5",
+              "primary": "#7aa2f7",
+              "primaryForeground": "#15161e",
+              "secondary": "#24283b",
+              "secondaryForeground": "#c0caf5",
+              "muted": "#24283b",
+              "mutedForeground": "#9aa5ce",
+              "accent": "#292e42",
+              "accentForeground": "#c0caf5",
+              "destructive": "#f7768e",
+              "destructiveForeground": "#15161e",
+              "border": "#292e42",
+              "input": "#24283b",
+              "ring": "#7aa2f7",
+              "scrollbarThumb": "#3b4261",
+              "scrollbarThumbHover": "#545c7e",
+              "editorBg": "#1a1b26",
+              "editorFg": "#c0caf5",
+              "editorGutterBg": "#16161e",
+              "editorGutterFg": "#565f89",
+              "editorActiveLine": "#24283b",
+              "editorSelection": "#33467c",
+              "editorCursor": "#c0caf5"
+            },
+            "syntax": {
+              "comment": "#565f89",
+              "keyword": "#bb9af7",
+              "operator": "#89ddff",
+              "function": "#7aa2f7",
+              "string": "#9ece6a",
+              "number": "#ff9e64",
+              "property": "#73daca",
+              "type": "#2ac3de",
+              "variable": "#c0caf5",
+              "punctuation": "#89ddff",
+              "tag": "#f7768e",
+              "inserted": "#9ece6a",
+              "deleted": "#f7768e",
+              "invalid": "#f7768e"
+            },
+            "terminal": {
+              "background": "#16161e",
+              "foreground": "#c0caf5",
+              "cursor": "#c0caf5",
+              "selectionBackground": "#33467c"
+            },
+            "layout": {
+              "radius": "0.5rem"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "zinc-premium",
+      "name": "Zinc Premium",
+      "subtitle": "Refined Graphite & Silver Dark Theme",
+      "category": "theme",
+      "version": "1.0.0",
+      "released_at": "2026-12-28",
+      "description": "Adds the signature Zinc Premium dark theme (#141417 graphite base, #18181b elevated cards, crisp #fafafa text, and refined silver/emerald/sky syntax) to Buz IDE Appearance Settings.",
+      "publisher": "Buz IDE Official",
+      "homepage": "https://github.com/omaraldhafeeri/buz-extensions",
+      "license": "MIT",
+      "official_source": true,
+      "requires": [],
+      "manifest_path": "themes/zinc-premium/manifest.json",
+      "is_plugin": true,
+      "default_enabled": false,
+      "detect": {
+        "binaries": [],
+        "version_args": []
+      },
+      "run_commands": {},
+      "env": {},
+      "platforms": {},
+      "contributes": {
+        "themes": [
+          {
+            "schemaVersion": "1.0",
+            "id": "zinc-premium",
+            "name": "Zinc Premium",
+            "description": "Architectural dark zinc-graphite theme with brushed silver accents, hairline borders, and balanced high-contrast syntax.",
+            "author": "Buz IDE Official",
+            "appearance": "dark",
+            "colors": {
+              "background": "#141417",
+              "foreground": "#fafafa",
+              "card": "#18181b",
+              "cardForeground": "#fafafa",
+              "popover": "#1c1c21",
+              "popoverForeground": "#fafafa",
+              "primary": "#e4e4e7",
+              "primaryForeground": "#141417",
+              "secondary": "#222226",
+              "secondaryForeground": "#e4e4e7",
+              "muted": "#222226",
+              "mutedForeground": "#a1a1aa",
+              "accent": "#27272d",
+              "accentForeground": "#fafafa",
+              "destructive": "#fb7185",
+              "destructiveForeground": "#141417",
+              "border": "#33333a",
+              "input": "#232329",
+              "ring": "#d4d4d8",
+              "scrollbarThumb": "#3f3f46",
+              "scrollbarThumbHover": "#52525b",
+              "editorBg": "#141417",
+              "editorFg": "#e4e4e7",
+              "editorGutterBg": "#18181b",
+              "editorGutterFg": "#71717a",
+              "editorActiveLine": "#1f1f24",
+              "editorSelection": "#32323a",
+              "editorCursor": "#fafafa"
+            },
+            "syntax": {
+              "comment": "#71717a",
+              "keyword": "#c4b5fd",
+              "operator": "#d4d4d8",
+              "function": "#7dd3fc",
+              "string": "#34d399",
+              "number": "#fbbf24",
+              "property": "#e4e4e7",
+              "type": "#67e8f9",
+              "variable": "#fafafa",
+              "punctuation": "#a1a1aa",
+              "tag": "#fda4af",
+              "inserted": "#10b981",
+              "deleted": "#fb7185",
+              "invalid": "#fb7185"
+            },
+            "terminal": {
+              "background": "#111114",
+              "foreground": "#e4e4e7",
+              "cursor": "#fafafa",
+              "selectionBackground": "#32323a"
+            },
+            "layout": {
+              "radius": "0.5rem"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

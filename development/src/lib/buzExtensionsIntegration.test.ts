@@ -21,10 +21,12 @@ import { useMcpStore } from "@/store/mcpStore";
 import { BUZ_DARK_ZINC_THEME, DEFAULT_THEME_ID } from "@/lib/themeContract";
 import { PluginErrorBoundary } from "@/components/extensions/PluginErrorBoundary";
 
-const INDEX_PATH = path.resolve(__dirname, "../../../../buz-extensions/index.json");
+const LIVE_INDEX_PATH = path.resolve(__dirname, "../../../../buz-extensions/index.json");
+const FALLBACK_FIXTURE_PATH = path.resolve(__dirname, "./__fixtures__/buz-extensions-index.json");
 
 function loadLiveRegistryExtensions(): ExtensionEntry[] {
-  const raw = JSON.parse(fs.readFileSync(INDEX_PATH, "utf8")) as {
+  const indexPath = fs.existsSync(LIVE_INDEX_PATH) ? LIVE_INDEX_PATH : FALLBACK_FIXTURE_PATH;
+  const raw = JSON.parse(fs.readFileSync(indexPath, "utf8")) as {
     extensions: ExtensionEntry[];
   };
   return raw.extensions;
