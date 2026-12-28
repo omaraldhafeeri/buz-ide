@@ -29,7 +29,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "createUpdaterArtifacts": false,
+    "createUpdaterArtifacts": true,
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -76,7 +76,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDU5QkRFQjVBMDE4MDQzNkQKUldSdFE0QUJXdXU5V2EyeGorM3J2TEIyZTNrZ3lNRDdJVkZIT2JFS3VmNlgxVEhVVmJZRUNCUzEK",
       "endpoints": [
         "https://github.com/omaraldhafeeri/buz-ide/releases/latest/download/latest.json"
       ]
