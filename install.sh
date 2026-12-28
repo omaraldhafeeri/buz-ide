@@ -135,19 +135,43 @@ install_linux_artifact() {
   chmod +x "$dest"
   ok "Installed Buz IDE CLI/AppImage to ${dest}"
 
-  local apps_dir="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
-  mkdir -p "$apps_dir"
+  local data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
+  local apps_dir="${data_home}/applications"
+  local icons_dir="${data_home}/icons/hicolor/256x256/apps"
+  local icon_path="${icons_dir}/buz-ide.png"
+  mkdir -p "$apps_dir" "$icons_dir"
+
+  if command -v curl >/dev/null 2>&1; then
+    local icon_url="https://raw.githubusercontent.com/${BUZ_REPO}/main/development/src-tauri/icons/icon.png"
+    curl -fsSL "$icon_url" -o "$icon_path" 2>/dev/null || true
+  fi
+
+  local icon_entry="buz-ide"
+  if [[ -s "$icon_path" ]]; then
+    icon_entry="$icon_path"
+  fi
+
   cat > "${apps_dir}/buz-ide.desktop" <<DESKTOP_EOF
 [Desktop Entry]
 Name=Buz IDE
 Comment=Fast, lightweight AI-native desktop IDE built with Rust and Tauri v2
 Exec=${dest} %F
+TryExec=${dest}
+Icon=${icon_entry}
 Terminal=false
 Type=Application
 Categories=Development;IDE;
+StartupNotify=true
 StartupWMClass=buz-ide
 DESKTOP_EOF
-  ok "Created desktop launcher at ${apps_dir}/buz-ide.desktop"
+
+  if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database "$apps_dir" 2>/dev/null || true
+  fi
+  if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+    gtk-update-icon-cache -f -t "${data_home}/icons/hicolor" 2>/dev/null || true
+  fi
+  ok "Created desktop launcher with icon at ${apps_dir}/buz-ide.desktop"
 }
 
 install_macos_dmg() {
