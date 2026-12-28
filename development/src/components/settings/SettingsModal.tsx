@@ -1647,7 +1647,7 @@ export function SettingsModal() {
         </div>
 
         {/* Sticky Bottom Footer (Explicit Save / Cancel) */}
-        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border bg-background/95 px-5 py-3">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border bg-background/95 px-5 py-3">
           {confirmDiscard ? (
             <div className="flex w-full items-center justify-between gap-3">
               <span className="flex items-center gap-2 text-xs text-amber-300">

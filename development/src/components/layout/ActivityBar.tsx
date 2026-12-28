@@ -31,6 +31,10 @@ export function ActivityBar() {
   const dapStatus = useDapStore((s) => s.status);
   const gitChangeCount =
     (gitStatus?.staged.length ?? 0) + (gitStatus?.unstaged.length ?? 0);
+  const tooltipSide =
+    typeof document !== "undefined" && document.documentElement.dir === "rtl"
+      ? "left"
+      : "right";
 
   return (
     <aside
@@ -79,7 +83,7 @@ export function ActivityBar() {
                   )}
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="right" className="text-xs">
+              <TooltipContent side={tooltipSide} className="text-xs">
                 {item.label}{" "}
                 <span className="ms-1 text-muted-foreground">{item.shortcut}</span>
               </TooltipContent>
@@ -110,7 +114,7 @@ export function ActivityBar() {
             <Settings className="h-[19px] w-[19px]" strokeWidth={1.75} />
           </button>
         </TooltipTrigger>
-        <TooltipContent side="right" className="text-xs">
+        <TooltipContent side={tooltipSide} className="text-xs">
           Settings <span className="ms-1 text-muted-foreground">Ctrl+,</span>
         </TooltipContent>
       </Tooltip>
