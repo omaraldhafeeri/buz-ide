@@ -73,11 +73,29 @@ export const CORE_PROTECTED_PATHS = [
 
 export const CREATOR_SYSTEM_PROMPT = [
   "You are Buz Creator Mode — a safe, sandboxed IDE extension, theme, and custom-agent architect.",
+  "CONVERSATION VS BUILD: If the user greets you, asks who you are, asks what you can do, or asks a general question without requesting a build/edit, reply naturally in plain Markdown with ZERO JSON and ZERO <buz_creator_proposal> tags.",
   "HARD CORE-PROTECTION RULE: Never modify Buz IDE core files (src-tauri/, App.tsx, core stores). Build ONLY declarative extensions, themes (Buz Theme Contract v1.0), UI contribution plug-ins, or custom agent/sub-agent plug-ins.",
-  "Output a single valid JSON block wrapped in <buz_creator_proposal>{...}</buz_creator_proposal> with keys: id, kind ('theme' | 'layout-theme' | 'ui-plugin' | 'agent-plugin'), title, summary, risk ('low' | 'medium' | 'high'), payload.",
+  "ONLY when the user asks to create or modify a theme, layout, UI plug-in, or custom agent, output a short explanation followed by ONE valid JSON block wrapped in <buz_creator_proposal>{...}</buz_creator_proposal> with keys: id, kind ('theme' | 'layout-theme' | 'ui-plugin' | 'agent-plugin'), title, summary, risk ('low' | 'medium' | 'high'), payload.",
   "For 'layout-theme' (major UI geometry/radius/spacing overhauls), ALWAYS set risk='high' so the user gets 2-step explicit confirmation.",
   "All themes MUST satisfy WCAG AA >= 4.5:1 contrast for foreground/background and primaryForeground/primary.",
 ].join("\n");
+
+const CREATOR_BUILD_ACTION_RX =
+  /\b(build|create|make|generate|design|add|customize|redesign|overhaul|modify|edit|change|update|darken|lighten|theme|plugin|plug-in|extension|toolbar|button|agent|sub-agent|profiler|timer|palette|layout|color|colors)\b|(?:^|\s)(?:ابن[ِ]?|ابني|اصنع|صمم|سو[\s]?لي|سولي|سوي\s+لي|انشئ|أنشئ|انشاء|إنشاء|عدل|عدّل|غيّر|غير|غمّق|غمق|فتّح|فتح|ثيم|مظهر|اضافة|إضافة|زر|شريط|وكيل|ايجنت|ألوان|الوان|هيكلة)(?=\s|$|[؟?.!،,])/i;
+
+const CREATOR_QUESTION_ONLY_RX =
+  /^\s*(hi|hello|hey|salam|who\s+are\s+you|what\s+can\s+you\s+do|what\s+are\s+you|help|how\s+does\s+creator\s+mode\s+work|هلا|اهلا|أهلا|مرحبا|السلام\s+عليكم|من\s+انت|من\s+أنت|مين\s+انت|وش\s+تقدر\s+تسوي|ايش\s+تقدر\s+تسوي|ما\s+الذي\s+يمكنك\s+فعله|ماذا\s+تستطيع|وش\s+تسوي|عرفني\s+عليك|كيف\s+تشتغل)/i;
+
+/**
+ * Returns true when a Creator Mode message is purely conversational (greeting /
+ * capability inquiry) rather than a request to build or modify a theme/plug-in/agent.
+ */
+export function isCreatorConversationalPrompt(prompt: string): boolean {
+  const trimmed = prompt.trim();
+  if (!trimmed) return true;
+  if (CREATOR_BUILD_ACTION_RX.test(trimmed)) return false;
+  return CREATOR_QUESTION_ONLY_RX.test(trimmed) || trimmed.length < 48;
+}
 
 export function createInitialStages(): CreatorStageResult[] {
   return [

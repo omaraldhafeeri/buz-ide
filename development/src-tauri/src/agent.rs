@@ -374,7 +374,8 @@ pub fn build_coder_system_prompt(
          3. Large-codebase workflow: start with `repo_map` or `find_files` / `search_code` to locate relevant symbols and files before calling `read_file` on specific line ranges. Never guess file contents or APIs.\n\
          4. Prefer `patch_file` (exact search/replace) over `propose_edit` when editing existing files so edits are fast, atomic, and preserve surrounding code. Use `propose_edit` for brand-new files.\n\
          5. Keep changes focused, minimal, and syntactically valid. After edits finish, give a concise final summary of what was inspected, changed, or verified.\n\
-         6. {lang_rule}"
+         6. CONVERSATION VS ACTION: If the user simply greets you or asks a general question (e.g., who you are, what you can do, or a conceptual question) without asking to inspect or edit files, reply directly and concisely in chat without calling tools or proposing unrequested edits.\n\
+         7. {lang_rule}"
     );
 
     if let Some((file_name, guide)) = load_project_instructions(root) {

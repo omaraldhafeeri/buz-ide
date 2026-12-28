@@ -33,6 +33,7 @@ import {
 import { usePluginStore } from "@/store/pluginStore";
 import { useThemeStore } from "@/store/themeStore";
 import {
+  isCreatorConversationalPrompt,
   rollbackCreatorHotReload,
   runCreatorSixStageHotReload,
   synthesizeCreatorProposalFromPrompt,
@@ -125,6 +126,7 @@ interface CreatorRepairTracker {
   attempt: number;
   seenFailureSignatures: Set<string>;
   modelLabel?: string;
+  initialExplanation?: string;
 }
 
 const creatorRepairTrackers = new Map<string, CreatorRepairTracker>();
@@ -319,6 +321,9 @@ export const useChatStore = create<ChatState>((set, get) => ({
         if (canSelfHeal && tracker) {
           tracker.attempt += 1;
           tracker.seenFailureSignatures.add(failureSig);
+          if (!tracker.initialExplanation && parsed.cleanText) {
+            tracker.initialExplanation = parsed.cleanText;
+          }
           const repairPrompt = buildCreatorRepairPrompt(
             tracker.originalPrompt,
             repairErrors,
@@ -371,6 +376,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
         const attemptsUsed = tracker?.attempt ?? 0;
         const modelLabel = tracker?.modelLabel;
+        const preservedExplanation = tracker?.initialExplanation;
         creatorRepairTrackers.delete(ev.requestId);
 
         const nextCreatorProposals: CreatorProposalRecord[] | undefined =
@@ -391,6 +397,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
         const cleanDisplay =
           parsed.cleanText ||
+          preservedExplanation ||
           (nextCreatorProposals && nextCreatorProposals.length > 0
             ? "Creator proposal ready — review the validated 6-stage pipeline below before applying."
             : finalRaw);
@@ -946,6 +953,24 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
     if (!isTauriRuntime()) {
       if (activeMode === "creator") {
+        if (isCreatorConversationalPrompt(text)) {
+          const isAr = /[\u0600-\u06FF]/.test(text);
+          const introReply = isAr
+            ? "أنا **وضع المُنشئ (Buz Creator Mode)** — معماري الإضافات والثيمات الآمن داخل **Buz IDE**. أقدر أصمم لك **ثيمات مخصصة**، **أزرار وإضافات واجهة**، أو **وكلاء مخصصين مع وكلاء فرعيين** بتحميل فوري ذرّي من 6 مراحل مع إمكانية التراجع بنقرة واحدة بدون لمس ملفات النواة.\n\nصف لي الثيم أو الإضافة أو الوكيل اللي تبي نبنيه الآن!"
+            : "I'm **Buz Creator Mode** — your sandboxed IDE architect inside **Buz IDE**. I can build **custom themes** (WCAG-verified), **UI toolbar/status-bar plug-ins**, and **custom Agent + Sub-Agent modes** with 6-stage atomic hot-reload and 1-click rollback without touching core files.\n\nTell me what theme, plug-in, or custom agent you'd like to create!";
+          setTimeout(() => {
+            set((state) => ({
+              isStreaming: false,
+              activeRequestId: null,
+              messages: state.messages.map((m) =>
+                m.id === requestId
+                  ? { ...m, content: introReply, isStreaming: false }
+                  : m
+              ),
+            }));
+          }, 20);
+          return;
+        }
         const synthesized = synthesizeCreatorProposalFromPrompt(text);
         const preVal = preValidateCreatorProposal(synthesized.proposal);
         const creatorRec: CreatorProposalRecord = {

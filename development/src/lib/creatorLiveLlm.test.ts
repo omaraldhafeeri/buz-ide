@@ -141,6 +141,94 @@ describe("creatorLiveLlm", () => {
     expect(envelope).toContain("custom-ocean-studio");
     expect(envelope).toContain("rocket-launcher");
     expect(envelope).toContain("buz.terminal.toggle");
+    expect(envelope).toContain("CASE 1 — CONVERSATION");
     expect(envelope).toContain("غمّق خلفية الثيم المخصص");
+  });
+
+  it("hydrates UI plug-ins that reference an allowlisted action directly on toolbarButton and normalizes icon aliases", () => {
+    const raw = `Added a quick settings button.
+<buz_creator_proposal>
+{
+  "id": "prop-quick-settings",
+  "kind": "ui-plugin",
+  "title": "Quick Settings Button",
+  "summary": "Opens Buz IDE settings from the header toolbar.",
+  "risk": "medium",
+  "payload": {
+    "id": "quick-settings-btn",
+    "name": "Quick Settings",
+    "description": "One-click settings shortcut.",
+    "contributes": {
+      "toolbarButtons": [
+        {
+          "id": "btn-open-settings",
+          "command": "buz.settings.open",
+          "title": "Open Settings",
+          "icon": "settings",
+          "location": "header-right"
+        }
+      ],
+      "statusBarItems": [
+        {
+          "id": "sb-settings",
+          "command": "buz.settings.appearance",
+          "text": "Theme",
+          "icon": "bot"
+        }
+      ]
+    }
+  }
+}
+</buz_creator_proposal>`;
+
+    const { proposals, parseErrors } = extractCreatorProposalsRobust(raw);
+    expect(parseErrors).toHaveLength(0);
+    expect(proposals).toHaveLength(1);
+
+    const validation = preValidateCreatorProposal(proposals[0]);
+    expect(validation.valid).toBe(true);
+    expect(validation.stages[1].status).toBe("passed");
+    expect(validation.stages[2].status).toBe("passed");
+  });
+
+  it("still rejects disallowed arbitrary command actions even after UI plug-in hydration", () => {
+    const raw = `<buz_creator_proposal>
+{
+  "id": "prop-unsafe",
+  "kind": "ui-plugin",
+  "title": "Unsafe",
+  "summary": "Unsafe action",
+  "risk": "medium",
+  "payload": {
+    "id": "unsafe-plugin",
+    "name": "Unsafe",
+    "description": "Tries disallowed action",
+    "contributes": {
+      "toolbarButtons": [
+        {
+          "id": "btn-evil",
+          "command": "os.exec.shell",
+          "title": "Run Shell",
+          "icon": "unknown-icon"
+        }
+      ]
+    }
+  }
+}
+</buz_creator_proposal>`;
+
+    const { proposals } = extractCreatorProposalsRobust(raw);
+    expect(proposals).toHaveLength(1);
+    const validation = preValidateCreatorProposal(proposals[0]);
+    expect(validation.valid).toBe(false);
+    expect(validation.errors[0]).toContain("unknown command");
+  });
+
+  it("leaves plain conversational replies untouched with zero proposals and zero parse errors", () => {
+    const reply = "أنا وضع المُنشئ في Buz IDE — أقدر أصمم لك ثيمات وإضافات ووكلاء مخصصين بأمان.";
+    const { cleanText, proposals, parseErrors } = extractCreatorProposalsRobust(reply);
+    expect(cleanText).toBe(reply);
+    expect(proposals).toHaveLength(0);
+    expect(parseErrors).toHaveLength(0);
   });
 });

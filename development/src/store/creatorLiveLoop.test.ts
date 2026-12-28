@@ -155,4 +155,41 @@ describe("Live LLM Creator Mode self-healing loop (chatStore)", () => {
     expect(rec.stages[1].status).toBe("passed");
     expect(rec.stages[2].status).toBe("passed");
   });
+
+  it("returns a plain conversational reply with zero proposal cards when Live LLM answers a greeting/question", async () => {
+    await useChatStore.getState().sendMessage("من انت ووش تقدر تسوي");
+    expect(sendChatStreamMock).toHaveBeenCalledTimes(1);
+    const [requestId] = sendChatStreamMock.mock.calls[0];
+
+    useChatStore.getState().handleChunkEvent({
+      requestId,
+      delta: "أنا وضع المُنشئ (Buz Creator Mode)، أساعدك في بناء الثيمات والإضافات والوكلاء المخصصين داخل Buz IDE.",
+      done: true,
+      error: null,
+      contextFiles: [],
+    });
+
+    const state = useChatStore.getState();
+    expect(state.isStreaming).toBe(false);
+    expect(sendChatStreamMock).toHaveBeenCalledTimes(1);
+    const assistantMsg = state.messages.find((m) => m.id === requestId);
+    expect(assistantMsg?.content).toContain("Buz Creator Mode");
+    expect(assistantMsg?.creatorProposals).toBeUndefined();
+  });
+
+  it("handles conversational Creator Mode questions cleanly in offline preview without synthesizing fake themes", async () => {
+    isTauriRuntimeMock.mockReturnValue(false);
+    await useChatStore.getState().sendMessage("من انت ووش تقدر تسوي");
+    await new Promise((r) => setTimeout(r, 90));
+
+    const msgs = useChatStore.getState().messages;
+    expect(msgs[msgs.length - 1].content).toContain("Buz Creator Mode");
+    expect(msgs[msgs.length - 1].creatorProposals).toBeUndefined();
+
+    await useChatStore.getState().sendMessage("who are you?");
+    await new Promise((r) => setTimeout(r, 90));
+    const msgsEn = useChatStore.getState().messages;
+    expect(msgsEn[msgsEn.length - 1].content).toContain("Buz Creator Mode");
+    expect(msgsEn[msgsEn.length - 1].creatorProposals).toBeUndefined();
+  });
 });

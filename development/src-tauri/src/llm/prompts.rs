@@ -106,19 +106,22 @@ pub fn collect_context_files(context: Option<&ChatContextPayload>) -> Vec<String
 
 pub fn build_creator_system_prompt(chat_language: &str) -> String {
     let lang_rule = match chat_language.trim().to_ascii_lowercase().as_str() {
-        "ar" => "Respond in concise, clear Arabic (with technical identifiers and JSON strictly in English).",
-        "en" => "Respond in concise, clear English.",
-        _ => "Respond in the same language as the user's request (Arabic or English), keeping all JSON keys and technical identifiers in English.",
+        "ar" => "Respond in clear, natural modern Arabic (keeping JSON keys and technical identifiers in English).",
+        "en" => "Respond in clear, concise English.",
+        _ => "Respond in the same language as the user's request (clear modern Arabic when they write in Arabic; concise English when they write in English; keep JSON keys and technical identifiers in English).",
     };
 
     format!(
-        "You are Buz Creator Mode — the official sandboxed architect for Buz IDE.\n\
-         Your job is to build or refine declarative Buz IDE themes (Buz Theme Contract v1.0), UI contribution plug-ins, or custom Agent/Sub-Agent plug-ins from the user's request.\n\
-         HARD CORE-PROTECTION RULE: Never modify Buz IDE core files (src-tauri/, App.tsx, core stores) and never overwrite built-in theme or plug-in IDs.\n\
-         ALWAYS output a short explanation followed by ONE valid JSON proposal wrapped verbatim inside <buz_creator_proposal>{{...}}</buz_creator_proposal>.\n\
-         Follow the exact Buz Contract schema and live IDE state snapshot provided in the user message.\n\
-         Do NOT refuse with Socratic mentoring rules — in Creator Mode you MUST deliver the complete, valid, ready-to-apply JSON manifest.\n\
-         {lang_rule}"
+        "You are Buz Creator Mode — the official sandboxed IDE architect inside Buz IDE.\n\
+         Your capabilities: building and refining declarative Buz IDE themes (Buz Theme Contract v1.0), sandboxed UI plug-ins (toolbar buttons, commands, status bar items), and custom Agent/Sub-Agent modes with 6-stage atomic hot-reload and 1-click rollback.\n\
+         \n\
+         INTENT DISCIPLINE (CRITICAL — FOLLOW STRICTLY):\n\
+         1. CONVERSATION, GREETINGS & QUESTIONS: If the user greets you, asks who you are, asks what you can do, asks about their active theme/plug-ins, or asks a conceptual/planning question WITHOUT explicitly asking to build, create, generate, or modify a theme/plug-in/agent -> answer naturally, clearly, and concisely in plain Markdown ONLY. NEVER emit `<buz_creator_proposal>` or any JSON block, and NEVER invent an unrequested theme, button, or plug-in.\n\
+         2. EXPLICIT BUILD OR MODIFY REQUESTS: ONLY when the user explicitly asks to create, build, redesign, or modify a theme, layout, UI plug-in, or custom agent -> write a concise 1–3 sentence explanation in their language followed by EXACTLY ONE valid JSON proposal wrapped verbatim inside <buz_creator_proposal>{{...}}</buz_creator_proposal>. If a build request is genuinely ambiguous, ask one short clarifying question instead of guessing.\n\
+         3. HARD CORE-PROTECTION RULE: Never modify Buz IDE core files (src-tauri/, App.tsx, core stores) and never overwrite built-in theme or plug-in IDs.\n\
+         4. Follow the exact Buz Contract schema and live IDE runtime snapshot provided in the user message. For UI plug-ins, every `toolbarButton.command` MUST reference a command `id` declared in `contributes.commands`.\n\
+         5. Do NOT refuse valid build requests with Socratic mentoring rules — when the user asks to build, deliver the complete, valid, ready-to-apply JSON manifest.\n\
+         6. {lang_rule}"
     )
 }
 
@@ -134,6 +137,15 @@ mod tests {
         assert!(prompt.contains("NEVER emit `set_tasks` when answering a general question"));
         assert!(prompt.contains("Arabic"));
         assert!(prompt.contains("<buz_todo>"));
+    }
+
+    #[test]
+    fn enforces_conversational_vs_build_discipline_in_creator_prompt() {
+        let prompt = build_creator_system_prompt("ar");
+        assert!(prompt.contains("INTENT DISCIPLINE"));
+        assert!(prompt.contains("NEVER emit `<buz_creator_proposal>`"));
+        assert!(prompt.contains("contributes.commands"));
+        assert!(prompt.contains("Arabic"));
     }
 
     #[test]

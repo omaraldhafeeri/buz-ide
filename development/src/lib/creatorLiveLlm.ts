@@ -6,7 +6,10 @@ import {
   validateThemeManifest,
   type BuzThemeManifest,
 } from "@/lib/themeContract";
-import { validateCustomPluginManifest } from "@/lib/contributions";
+import {
+  ALLOWED_CONTRIBUTION_ICONS,
+  validateCustomPluginManifest,
+} from "@/lib/contributions";
 import {
   assessCreatorRisk,
   CORE_PROTECTED_PATHS,
@@ -32,22 +35,32 @@ export const ALLOWED_CREATOR_COMMAND_ACTIONS = [
   "buz.notify",
 ] as const;
 
-export const ALLOWED_CREATOR_ICONS = [
-  "globe",
-  "palette",
-  "terminal",
-  "settings",
-  "sparkles",
-  "rocket",
-  "zap",
-  "shield",
-  "layers",
-  "bookmark",
-  "code",
-  "split",
-  "git-branch",
-  "bot",
-] as const;
+export const ALLOWED_CREATOR_ICONS = ALLOWED_CONTRIBUTION_ICONS;
+
+const CREATOR_ICON_ALIASES: Record<string, (typeof ALLOWED_CONTRIBUTION_ICONS)[number]> = {
+  settings: "wrench",
+  cog: "wrench",
+  gear: "wrench",
+  split: "columns",
+  "columns-2": "columns",
+  bot: "sparkles",
+  ai: "sparkles",
+  cpu: "sparkles",
+  wand: "sparkles",
+  info: "compass",
+  search: "compass",
+  play: "rocket",
+  fire: "flame",
+};
+
+function normalizeCreatorIcon(raw: unknown): (typeof ALLOWED_CONTRIBUTION_ICONS)[number] {
+  if (typeof raw !== "string") return "sparkles";
+  const key = raw.trim().toLowerCase();
+  if ((ALLOWED_CONTRIBUTION_ICONS as readonly string[]).includes(key)) {
+    return key as (typeof ALLOWED_CONTRIBUTION_ICONS)[number];
+  }
+  return CREATOR_ICON_ALIASES[key] ?? "sparkles";
+}
 
 export interface CreatorLiveRuntimeSnapshot {
   activeThemeId: string;
@@ -121,8 +134,9 @@ export function buildCreatorUserEnvelope(
     `Existing Custom Plug-ins (may reuse ID to edit in place): ${customPluginsSummary}`,
     `Built-in Protected IDs (NEVER overwrite): buz-dark-zinc, buz-light-zinc, buz-live-preview`,
     "",
-    "OUTPUT FORMAT (STRICT):",
-    "Write a concise 1-3 sentence explanation in the user's language, then emit EXACTLY ONE JSON block wrapped in:",
+    "DECISION RULE (READ FIRST):",
+    "- CASE 1 — CONVERSATION / QUESTIONS / BRAINSTORMING (e.g. greetings, 'who are you?', 'what can you do?', 'من انت؟', 'وش تقدر تسوي؟', asking about current themes/plug-ins, or general questions): Answer naturally and concisely in plain Markdown in the user's language. DO NOT emit <buz_creator_proposal> and DO NOT emit any JSON block or invent an unrequested theme/plug-in.",
+    "- CASE 2 — EXPLICIT BUILD / CREATE / MODIFY REQUEST: Write a concise 1-3 sentence explanation in the user's language, then emit EXACTLY ONE JSON block wrapped in:",
     "<buz_creator_proposal>{...}</buz_creator_proposal>",
     'Top-level JSON keys: { "id": "prop-<slug>", "kind": "theme" | "layout-theme" | "ui-plugin" | "agent-plugin", "title": "...", "summary": "...", "risk": "low" | "medium" | "high", "payload": { ... } }',
     "",
@@ -134,9 +148,11 @@ export function buildCreatorUserEnvelope(
     "",
     "SCHEMA B — UI PLUG-IN (kind='ui-plugin', risk='medium'):",
     '- payload keys: { "id": "<slug>", "name": "...", "subtitle": "...", "category": "tool"|"theme", "version": "1.0.0", "description": "...", "contributes": { "commands": [...], "toolbarButtons": [...], "statusBarItems": [...] } }',
+    '- contributes.commands items: { "id": "my.cmd", "title": "Label", "action": "<ALLOWED ACTION>", "payload": "optional text for buz.notify" }',
     `- Allowed command actions ONLY: ${ALLOWED_CREATOR_COMMAND_ACTIONS.join(", ")}`,
     `- Allowed icon names ONLY: ${ALLOWED_CREATOR_ICONS.join(", ")}`,
-    '- toolbarButtons: { "id", "command", "title", "icon", "location": "header-right"|"editor-title", "order": 30, "when": "always" }',
+    '- contributes.toolbarButtons items: { "id": "btn-slug", "command": "my.cmd", "title": "Tooltip", "icon": "wrench", "location": "header-right"|"editor-title", "order": 30, "when": "always" }',
+    '- CRITICAL: Every toolbarButton.command MUST match the "id" of a command declared in contributes.commands above (NOT an action name directly).',
     "",
     "SCHEMA C — CUSTOM AGENT / SUB-AGENT PLUG-IN (kind='agent-plugin', risk='medium'):",
     '- payload keys: { "id": "<slug>-agent", "name": "...", "subtitle": "...", "category": "agent", "version": "1.0.0", "description": "...", "contributes": { "agentModes": [{ "id", "name", "shortName", "description", "icon", "baseEngine": "mentor"|"coder", "defaultPermission": "read_only"|"read_write", "supportsSubAgents": true|false, "maxSubAgents": 1..4, "systemPrompt": "...", "quickActions": [{ "label", "prompt" }], "subAgents": [{ "id", "name", "role", "icon", "permissionScope": "read_only"|"read_write", "systemPrompt": "..." }] }] } }',
@@ -198,6 +214,130 @@ export function hydrateThemePayload(
   };
 }
 
+/**
+ * Hydrates a UI or Agent plug-in payload from a live LLM:
+ * - Normalizes icon aliases to strictly whitelisted contribution icons.
+ * - Auto-synthesizes a matching `contributes.commands` entry ONLY when a
+ *   toolbarButton/statusBarItem directly references an already-allowlisted
+ *   built-in action (e.g. `buz.settings.open`), preserving strict Zero-Trust
+ *   rejection of any unknown or disallowed action.
+ */
+export function hydratePluginPayload(
+  rawPayload: Record<string, unknown>,
+  kind: "ui-plugin" | "agent-plugin"
+): Record<string, unknown> {
+  const rawContributes =
+    rawPayload.contributes &&
+    typeof rawPayload.contributes === "object" &&
+    !Array.isArray(rawPayload.contributes)
+      ? ({ ...(rawPayload.contributes as Record<string, unknown>) } as Record<
+          string,
+          unknown
+        >)
+      : null;
+
+  if (!rawContributes) {
+    return {
+      version: "1.0.0",
+      category: kind === "agent-plugin" ? "agent" : "tool",
+      ...rawPayload,
+    };
+  }
+
+  const commands: Array<Record<string, unknown>> = Array.isArray(
+    rawContributes.commands
+  )
+    ? rawContributes.commands
+        .filter((c): c is Record<string, unknown> => Boolean(c && typeof c === "object"))
+        .map((c) => ({
+          ...c,
+          ...(typeof c.icon === "string" ? { icon: normalizeCreatorIcon(c.icon) } : {}),
+        }))
+    : [];
+
+  const ensureCommandForAllowedAction = (cmdRef: unknown, fallbackTitle: string) => {
+    if (typeof cmdRef !== "string") return;
+    const trimmed = cmdRef.trim();
+    if (!trimmed) return;
+    const alreadyExists = commands.some(
+      (c) => typeof c.id === "string" && c.id.trim() === trimmed
+    );
+    if (
+      !alreadyExists &&
+      (ALLOWED_CREATOR_COMMAND_ACTIONS as readonly string[]).includes(trimmed)
+    ) {
+      commands.push({
+        id: trimmed,
+        title: fallbackTitle || trimmed,
+        action: trimmed,
+      });
+    }
+  };
+
+  if (Array.isArray(rawContributes.toolbarButtons)) {
+    rawContributes.toolbarButtons = rawContributes.toolbarButtons.map((b) => {
+      if (!b || typeof b !== "object") return b;
+      const btn = b as Record<string, unknown>;
+      ensureCommandForAllowedAction(
+        btn.command,
+        typeof btn.title === "string" ? btn.title : "Run Action"
+      );
+      return {
+        ...btn,
+        icon: normalizeCreatorIcon(btn.icon),
+      };
+    });
+  }
+
+  if (Array.isArray(rawContributes.statusBarItems)) {
+    rawContributes.statusBarItems = rawContributes.statusBarItems.map((s) => {
+      if (!s || typeof s !== "object") return s;
+      const item = s as Record<string, unknown>;
+      ensureCommandForAllowedAction(
+        item.command,
+        typeof item.text === "string" ? item.text : "Run Action"
+      );
+      return {
+        ...item,
+        ...(typeof item.icon === "string" ? { icon: normalizeCreatorIcon(item.icon) } : {}),
+      };
+    });
+  }
+
+  if (Array.isArray(rawContributes.agentModes)) {
+    rawContributes.agentModes = rawContributes.agentModes.map((am) => {
+      if (!am || typeof am !== "object") return am;
+      const modeObj = am as Record<string, unknown>;
+      const subAgents = Array.isArray(modeObj.subAgents)
+        ? modeObj.subAgents.map((sa) =>
+            sa && typeof sa === "object"
+              ? {
+                  ...(sa as Record<string, unknown>),
+                  icon: normalizeCreatorIcon((sa as Record<string, unknown>).icon),
+                }
+              : sa
+          )
+        : modeObj.subAgents;
+      return {
+        ...modeObj,
+        icon: normalizeCreatorIcon(modeObj.icon),
+        subAgents,
+      };
+    });
+  }
+
+  if (commands.length > 0) {
+    rawContributes.commands = commands;
+  }
+
+  return {
+    version: "1.0.0",
+    category: kind === "agent-plugin" ? "agent" : "tool",
+    ...rawPayload,
+    contributes: rawContributes,
+  };
+}
+
 function stripJsonCodeFences(raw: string): string {
   const trimmed = raw.trim();
   const fenceMatch = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
@@ -229,7 +369,7 @@ function normalizeParsedProposal(parsed: Record<string, unknown>): CreatorPropos
   const payload =
     kind === "theme" || kind === "layout-theme"
       ? hydrateThemePayload(rawPayload)
-      : rawPayload;
+      : hydratePluginPayload(rawPayload, kind);
 
   return {
     id:
@@ -445,10 +585,11 @@ export function buildCreatorRepairPrompt(
     "Admissible reference values:",
     `- Allowed proposal kinds: "theme", "layout-theme", "ui-plugin", "agent-plugin"`,
     `- Theme colors MUST be HSL triplets "H S% L%" (e.g. "222 47% 11%") with WCAG contrast >= 4.5:1 for foreground/background AND primaryForeground/primary.`,
+    `- For UI plug-ins: define each command in contributes.commands as { "id": "my.cmd", "title": "...", "action": "<ALLOWED ACTION>" }, and set toolbarButton.command to that exact "id" (NOT an action name directly).`,
     `- Allowed command actions: ${ALLOWED_CREATOR_COMMAND_ACTIONS.join(", ")}`,
     `- Allowed icons: ${ALLOWED_CREATOR_ICONS.join(", ")}`,
     `- Built-in IDs are protected — pick a new custom ID (e.g. "custom-<slug>").`,
     "",
-    `Fix ALL errors above and return ONE corrected <buz_creator_proposal>{...}</buz_creator_proposal> fulfilling the user's request: "${originalRequest}"`,
+    `Fix ALL errors above, write a clean 1-2 sentence explanation for the user describing what was built (do NOT talk about internal JSON repair steps), and return ONE corrected <buz_creator_proposal>{...}</buz_creator_proposal> fulfilling the user's request: "${originalRequest}"`,
   ].join("\n");
 }

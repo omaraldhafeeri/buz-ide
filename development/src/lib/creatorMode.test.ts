@@ -3,6 +3,7 @@ import {
   assessCreatorRisk,
   extractCreatorProposals,
   isCoreProtectedTarget,
+  isCreatorConversationalPrompt,
   rollbackCreatorHotReload,
   runCreatorSixStageHotReload,
   synthesizeCreatorProposalFromPrompt,
@@ -141,5 +142,13 @@ describe("Phase 5: Creator Mode & 6-Stage Atomic Hot-Reload", () => {
     const res = await runCreatorSixStageHotReload(extracted.proposals[0], bridge);
     expect(res.ok).toBe(true);
     expect(getState().installedPlugins.has("creator-perf-profiler")).toBe(true);
+  });
+
+  it("distinguishes conversational greetings/questions from explicit Creator build requests", () => {
+    expect(isCreatorConversationalPrompt("من انت ووش تقدر تسوي")).toBe(true);
+    expect(isCreatorConversationalPrompt("who are you?")).toBe(true);
+    expect(isCreatorConversationalPrompt("السلام عليكم")).toBe(true);
+    expect(isCreatorConversationalPrompt("سو لي ثيم أزرق داكن")).toBe(false);
+    expect(isCreatorConversationalPrompt("Build a Focus Timer toolbar button")).toBe(false);
   });
 });
