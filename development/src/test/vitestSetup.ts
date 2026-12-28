@@ -28,20 +28,21 @@ function createMemoryStorage(): Storage {
   };
 }
 
-const current = (globalThis as { localStorage?: Partial<Storage> }).localStorage;
-if (
-  !current ||
-  typeof current.getItem !== "function" ||
-  typeof current.setItem !== "function" ||
-  typeof current.clear !== "function"
-) {
-  const polyfill = createMemoryStorage();
-  Object.defineProperty(globalThis, "localStorage", {
-    value: polyfill,
-    configurable: true,
-    writable: true,
-  });
-  if (typeof window !== "undefined") {
+// Only polyfill inside DOM/jsdom test environments (preserve Node-only SSR/fallback branch coverage)
+if (typeof window !== "undefined") {
+  const current = (globalThis as { localStorage?: Partial<Storage> }).localStorage;
+  if (
+    !current ||
+    typeof current.getItem !== "function" ||
+    typeof current.setItem !== "function" ||
+    typeof current.clear !== "function"
+  ) {
+    const polyfill = createMemoryStorage();
+    Object.defineProperty(globalThis, "localStorage", {
+      value: polyfill,
+      configurable: true,
+      writable: true,
+    });
     Object.defineProperty(window, "localStorage", {
       value: polyfill,
       configurable: true,
