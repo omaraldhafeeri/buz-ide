@@ -571,11 +571,7 @@ fn read_windows_registry_path(key: &str) -> Vec<PathBuf> {
             let upper = trimmed.to_ascii_uppercase();
             let raw_val = if let Some(idx) = upper.find("REG_EXPAND_SZ") {
                 Some(trimmed[idx + "REG_EXPAND_SZ".len()..].trim())
-            } else if let Some(idx) = upper.find("REG_SZ") {
-                Some(trimmed[idx + "REG_SZ".len()..].trim())
-            } else {
-                None
-            };
+            } else { upper.find("REG_SZ").map(|idx| trimmed[idx + "REG_SZ".len()..].trim()) };
             if let Some(val) = raw_val {
                 for entry in val.split(';') {
                     let clean = entry.trim().trim_matches('"');
