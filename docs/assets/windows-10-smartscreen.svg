@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-label="Windows 10 SmartScreen guide: Step 1 click More info, Step 2 click Run anyway">
+  <defs>
+    <filter id="w10shadow" x="-6%" y="-6%" width="112%" height="116%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- Outer Zinc Premium Frame -->
+  <rect width="960" height="360" rx="14" fill="#141417" stroke="#33333a" stroke-width="1.5"/>
+
+  <!-- Header Badge -->
+  <rect x="24" y="16" width="134" height="26" rx="6" fill="#222226" stroke="#33333a" stroke-width="1"/>
+  <text x="91" y="33" text-anchor="middle" fill="#e4e4e7" font-family="Segoe UI, system-ui, sans-serif" font-size="12" font-weight="600">Windows 10</text>
+  <text x="172" y="33" fill="#a1a1aa" font-family="Segoe UI, system-ui, sans-serif" font-size="12">Windows Defender SmartScreen — 2-Step Verification</text>
+
+  <!-- STEP 1: Classic Windows 10 Sharp-Cornered SmartScreen Dialog -->
+  <g transform="translate(24, 56)" filter="url(#w10shadow)">
+    <rect width="430" height="278" rx="0" fill="#005A9E" stroke="#1B75BC" stroke-width="1"/>
+    <!-- Sharp top-right white close box (Win 10 style) -->
+    <rect x="386" y="0" width="44" height="32" rx="0" fill="#FFFFFF"/>
+    <path d="M403 11 L413 21 M413 11 L403 21" stroke="#1F1F1F" stroke-width="1.4"/>
+
+    <!-- Step 1 Tag -->
+    <rect x="24" y="18" width="64" height="20" rx="2" fill="#003E6B"/>
+    <text x="56" y="32" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, sans-serif" font-size="10.5" font-weight="700">STEP 1</text>
+
+    <!-- Title & Body -->
+    <text x="24" y="70" fill="#FFFFFF" font-family="Segoe UI, sans-serif" font-size="22" font-weight="400">Windows protected your PC</text>
+    <text x="24" y="100" fill="#DCEEFB" font-family="Segoe UI, sans-serif" font-size="13">Windows Defender SmartScreen prevented an unrecognized app</text>
+    <text x="24" y="118" fill="#DCEEFB" font-family="Segoe UI, sans-serif" font-size="13">from starting. Running this app might put your PC at risk.</text>
+
+    <!-- Highlighted "More info" link -->
+    <rect x="18" y="132" width="76" height="26" rx="2" fill="rgba(255,255,255,0.14)" stroke="#FBBF24" stroke-width="2"/>
+    <text x="26" y="150" fill="#FFFFFF" font-family="Segoe UI, sans-serif" font-size="13" text-decoration="underline">More info</text>
+    <text x="104" y="150" fill="#FDE68A" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="600">← Click here</text>
+
+    <!-- Sharp Don't run button (Win 10 style) -->
+    <rect x="308" y="228" width="98" height="30" rx="0" fill="#005A9E" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="357" y="248" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600">Don't run</text>
+  </g>
+
+  <!-- Center Arrow -->
+  <g transform="translate(467, 182)">
+    <line x1="0" y1="12" x2="24" y2="12" stroke="#a1a1aa" stroke-width="2.2" stroke-linecap="round"/>
+    <polyline points="17,5 25,12 17,19" fill="none" stroke="#a1a1aa" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- STEP 2: Classic Windows 10 Expanded Dialog -->
+  <g transform="translate(506, 56)" filter="url(#w10shadow)">
+    <rect width="430" height="278" rx="0" fill="#005A9E" stroke="#1B75BC" stroke-width="1"/>
+    <!-- Sharp top-right white close box -->
+    <rect x="386" y="0" width="44" height="32" rx="0" fill="#FFFFFF"/>
+    <path d="M403 11 L413 21 M413 11 L403 21" stroke="#1F1F1F" stroke-width="1.4"/>
+
+    <!-- Step 2 Tag -->
+    <rect x="24" y="18" width="64" height="20" rx="2" fill="#003E6B"/>
+    <text x="56" y="32" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, sans-serif" font-size="10.5" font-weight="700">STEP 2</text>
+
+    <!-- Title & Body -->
+    <text x="24" y="70" fill="#FFFFFF" font-family="Segoe UI, sans-serif" font-size="22" font-weight="400">Windows protected your PC</text>
+    <text x="24" y="100" fill="#DCEEFB" font-family="Segoe UI, sans-serif" font-size="13">Windows Defender SmartScreen prevented an unrecognized app</text>
+    <text x="24" y="118" fill="#DCEEFB" font-family="Segoe UI, sans-serif" font-size="13">from starting. Running this app might put your PC at risk.</text>
+
+    <!-- App & Publisher Metadata -->
+    <text x="24" y="150" fill="#BBDDF6" font-family="Segoe UI, sans-serif" font-size="12.5">App:</text>
+    <text x="98" y="150" fill="#FFFFFF" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="600">Buz.IDE_0.1.0_x64-setup.exe</text>
+    <text x="24" y="172" fill="#BBDDF6" font-family="Segoe UI, sans-serif" font-size="12.5">Publisher:</text>
+    <text x="98" y="172" fill="#FFFFFF" font-family="Segoe UI, sans-serif" font-size="12.5">Unknown publisher</text>
+
+    <!-- Highlighted "Run anyway" button (Win 10 sharp style) -->
+    <rect x="184" y="224" width="114" height="38" rx="2" fill="none" stroke="#FBBF24" stroke-width="2.5"/>
+    <rect x="188" y="228" width="106" height="30" rx="0" fill="#FFFFFF"/>
+    <text x="241" y="248" text-anchor="middle" fill="#18181B" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700">Run anyway</text>
+
+    <!-- Sharp Don't run button -->
+    <rect x="308" y="228" width="98" height="30" rx="0" fill="#005A9E" stroke="#FFFFFF" stroke-width="1.5"/>
+    <text x="357" y="248" text-anchor="middle" fill="#FFFFFF" font-family="Segoe UI, sans-serif" font-size="13" font-weight="600">Don't run</text>
+  </g>
+</svg>

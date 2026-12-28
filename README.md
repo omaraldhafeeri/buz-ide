@@ -39,8 +39,8 @@ We are transparent about what has been hands-on tested on real hardware versus c
 
 | Platform | Architecture | Installer Formats | Status | Notes |
 | --- | --- | --- | --- | --- |
-| **Windows 11** | `x64` | `.exe` (NSIS), `.msi` | **Verified & Daily-Tested** | Primary development and testing target (WebView2). |
-| **Linux** | `x64` | `.AppImage`, `.deb` | **Verified & CI-Tested** | Tested on Ubuntu (`ubuntu-22.04`) and Chromium E2E suites. |
+| **Windows 11 / 10** | `x64` | `.exe` (NSIS), `.msi` | **Verified & Daily-Tested** | Primary development and testing target (WebView2). |
+| **Linux** | `x64` | `.AppImage`, `.deb`, `.rpm` | **Verified & CI-Tested** | Tested on Ubuntu (`ubuntu-22.04`) and Chromium E2E suites. |
 | **macOS** | Apple Silicon (`arm64`) & Intel (`x64`) | `.dmg`, `.app` | **CI-Built (Community Testing Needed)** | Native binaries are compiled automatically on GitHub Actions (`macos-latest`), but have not yet been hands-on tested on a physical Mac. Feedback and bug reports from macOS users are very welcome! |
 
 ## Installation
@@ -49,17 +49,23 @@ We are transparent about what has been hands-on tested on real hardware versus c
 
 1. Go to the **[GitHub Releases](https://github.com/omaraldhafeeri/buz-ide/releases)** page.
 2. Expand the **Assets** section under the latest release and download the installer for your OS:
-   - **Windows:** `Buz IDE_0.1.0_x64-setup.exe` (recommended) or `.msi`
-   - **Linux:** `buz-ide_0.1.0_amd64.AppImage` or `.deb`
-   - **macOS:** `Buz IDE_0.1.0_aarch64.dmg` (Apple Silicon) or `x64.dmg` (Intel)
+   - **Windows:** `Buz.IDE_0.1.0_x64-setup.exe` (recommended) or `Buz.IDE_0.1.0_x64_en-US.msi`
+   - **macOS:** `Buz.IDE_0.1.0_aarch64.dmg` (Apple Silicon) or `Buz.IDE_0.1.0_x64.dmg` (Intel)
+   - **Linux:** `Buz.IDE_0.1.0_amd64.AppImage`, `.deb`, or `.rpm`
 3. Run the installer and launch **Buz IDE**.
 
 ### Windows SmartScreen Notice
 
-Because Buz IDE is an independent open-source Beta (`v0.1.0`) and does not yet have a paid Windows Authenticode EV certificate, **Windows Defender SmartScreen** will display an *"Unrecognized app"* warning the first time you run the installer.
+Because Buz IDE is an independent open-source Beta (`v0.1.0`) and does not yet have a paid Windows Authenticode EV certificate, **Microsoft Defender SmartScreen** will show a *"Windows protected your PC"* prompt the first time you run the installer.
 
+#### Windows 11
 <div align="center">
-<img src="./docs/assets/windows-smartscreen-steps.svg" alt="Windows SmartScreen two-step guide: click More info then click Run anyway" width="100%" />
+<img src="./docs/assets/windows-11-smartscreen.svg" alt="Windows 11 SmartScreen guide: click More info then click Run anyway" width="100%" />
+</div>
+
+#### Windows 10
+<div align="center">
+<img src="./docs/assets/windows-10-smartscreen.svg" alt="Windows 10 SmartScreen guide: click More info then click Run anyway" width="100%" />
 </div>
 
 1. Click **`More info`** in the SmartScreen dialog.
@@ -68,7 +74,7 @@ Because Buz IDE is an independent open-source Beta (`v0.1.0`) and does not yet h
 **Verify before you run:** Every official release installer is compiled automatically on **GitHub Actions** directly from this public repository. You can verify the file's SHA-256 hash in PowerShell before running it:
 
 ```powershell
-Get-FileHash .\Buz_IDE_0.1.0_x64-setup.exe -Algorithm SHA256
+Get-FileHash .\Buz.IDE_0.1.0_x64-setup.exe -Algorithm SHA256
 ```
 
 You can also inspect the entire codebase or build the binary yourself locally in minutes using the steps below.
@@ -146,8 +152,8 @@ Compiled installers are output under `development/src-tauri/target/release/bundl
 | --- | --- |
 | **[`buz-ide`](https://github.com/omaraldhafeeri/buz-ide)** | Core desktop IDE (this repository) |
 | **[`buz-extensions`](https://github.com/omaraldhafeeri/buz-extensions)** | Official Zero-Trust SHA-256 registry for language packs, themes, agents, and MCP tools |
-| **`buz-website`** | Bilingual landing page, live theme preview, and extensions directory |
-| **`buz-installer`** | Cross-platform install/uninstall scripts (`install.ps1`, `install.sh`, Winget, Homebrew) |
+| **[`buz-website`](https://github.com/omaraldhafeeri/buz-website)** | Official website, live GitHub Releases downloads, theme preview, and extensions directory |
+| **`buz-installer`** | Cross-platform terminal install scripts (`install.ps1`, `install.sh`) |
 
 ## Security & License
 
