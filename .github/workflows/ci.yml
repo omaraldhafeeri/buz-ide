@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  frontend:
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: development
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+          cache-dependency-path: development/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Run Frontend Tests & Enforced V8 Coverage Gate
+        run: npm run test:coverage
+      - name: Run Real Chromium UI & Responsiveness E2E Suite (900x600 / 1024x680 / 1280x800)
+        run: npm run test:ui
+
+  rust:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: development/src-tauri
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./development/src-tauri -> target"
+      - name: Install Linux Tauri dependencies
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libappindicator3-dev librsvg2-dev
+      - name: Run Rust unit & backend tests
+        run: cargo test
+      - name: Run strict Clippy static checks (-D warnings)
+        run: cargo clippy --all-targets -- -D warnings
+
+  windows-webview2-e2e:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: development
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_DEFAULT_HASH: sha256
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+          cache-dependency-path: development/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./development/src-tauri -> target"
+      - run: npm ci
+      - run: npm run build
+      - name: Run Windows Edge (WebView2 Engine) UI & Responsiveness E2E Suite
+        run: npm run test:ui
+      - name: Verify Full Windows WebView2 Tauri Binary Build
+        run: npx tauri build --debug --no-bundle
+      - name: Verify Windows Binary Artifact Exists
+        shell: pwsh
+        run: |
+          $exe = "src-tauri/target/debug/buz-ide.exe"
+          if (-not (Test-Path $exe)) {
+            Write-Error "Expected Windows Tauri binary at $exe"
+            exit 1
+          }
+          $size = (Get-Item $exe).Length
+          Write-Host "Verified Windows WebView2 binary: $exe ($size bytes)"

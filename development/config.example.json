@@ -1,0 +1,67 @@
+{
+  "llm": {
+    "provider": "ollama",
+    "base_url": "http://localhost:11434",
+    "model": "qwen2.5-coder:7b",
+    "temperature": 0.3
+  },
+  "timers": {
+    "auto_sync_idle_minutes": 5,
+    "stuck_split_idle_minutes": 30,
+    "max_sub_splits_per_task": 2,
+    "require_window_focus": true
+  },
+  "editor": {
+    "auto_save_background": true,
+    "auto_save_interval_minutes": 1,
+    "todo_titles_language": "en",
+    "chat_language": "auto",
+    "font_size": 14,
+    "word_wrap": true,
+    "tab_size": 2,
+    "show_line_numbers": true
+  },
+  "terminal": {
+    "position": "bottom",
+    "shell": "auto"
+  },
+  "run": {
+    "default_mode": "file",
+    "project_command": "",
+    "file_commands": {
+      ".py": "python \"${file}\"",
+      ".go": "go run \"${file}\"",
+      ".js": "node \"${file}\"",
+      ".c": "gcc \"${file}\" -o \"${fileDir}/${fileNameNoExt}\" && \"${fileDir}/${fileNameNoExt}\"",
+      ".cpp": "g++ \"${file}\" -o \"${fileDir}/${fileNameNoExt}\" && \"${fileDir}/${fileNameNoExt}\"",
+      ".java": "javac \"${file}\" && java -cp \"${fileDir}\" \"${fileNameNoExt}\"",
+      ".rs": "rustc \"${file}\" -o \"${fileDir}/${fileNameNoExt}\" && \"${fileDir}/${fileNameNoExt}\""
+    }
+  },
+  "workspace": {
+    "respect_gitignore": true,
+    "ignore_patterns": [
+      "node_modules",
+      "target",
+      "dist",
+      "build",
+      ".git",
+      "__pycache__"
+    ]
+  },
+  "extensions": {
+    "registry_url": "https://raw.githubusercontent.com/omaraldhafeeri/buz-extensions/main/index.json",
+    "auto_add_user_path": true,
+    "trusted_hosts": [
+      "go.dev",
+      "github.com",
+      "raw.githubusercontent.com",
+      "objects.githubusercontent.com",
+      "release-assets.githubusercontent.com",
+      "static.rust-lang.org",
+      "adoptium.net",
+      "api.adoptium.net",
+      "llvm.org"
+    ]
+  }
+}

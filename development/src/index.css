@@ -1,0 +1,219 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 240 10% 3.9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 10% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 240 5.9% 10%;
+    --secondary: 240 3.7% 15.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
+    --accent: 240 3.7% 15.9%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 84% 62%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 240 4.9% 83.9%;
+    --radius: 0.5rem;
+
+    /* Buz Theme Contract v1.0 extended tokens */
+    --buz-scrollbar-thumb: 240 3.7% 22%;
+    --buz-scrollbar-thumb-hover: 240 3.7% 32%;
+    --buz-editor-bg: 240 10% 3.9%;
+    --buz-editor-fg: 210 29% 92%;
+    --buz-editor-gutter-bg: 240 10% 3.9%;
+    --buz-editor-gutter-fg: 240 5% 45%;
+    --buz-editor-active-line: 240 3.7% 11%;
+    --buz-editor-selection: 240 3.7% 22%;
+    --buz-editor-cursor: 0 0% 98%;
+
+    /* Buz Theme Contract v1.0 syntax tokens */
+    --buz-syn-comment: #8b949e;
+    --buz-syn-keyword: #ff7b72;
+    --buz-syn-operator: #ff7b72;
+    --buz-syn-function: #d2a8ff;
+    --buz-syn-string: #a5d6ff;
+    --buz-syn-number: #79c0ff;
+    --buz-syn-property: #79c0ff;
+    --buz-syn-type: #ffa657;
+    --buz-syn-variable: #e6edf3;
+    --buz-syn-punctuation: #c9d1d9;
+    --buz-syn-tag: #7ee787;
+    --buz-syn-inserted: #7ee787;
+    --buz-syn-deleted: #f87171;
+    --buz-syn-invalid: #f87171;
+
+    --buz-ui-font: "Inter", "IBM Plex Sans Arabic", system-ui, -apple-system,
+      BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --buz-code-font: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo,
+      Monaco, Consolas, "Liberation Mono", monospace;
+    color-scheme: dark;
+  }
+
+  html {
+    font-size: 16.5px;
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground overflow-hidden;
+    font-family: var(--buz-ui-font);
+  }
+
+  /* Native form controls follow the active Buz Theme Contract appearance */
+  select,
+  option,
+  input,
+  textarea {
+    color-scheme: inherit;
+  }
+
+  select option {
+    background-color: hsl(var(--popover));
+    color: hsl(var(--popover-foreground));
+  }
+
+  /* Fix WebKitGTK Arabic shaping, ligatures (rlig/ccmp), and diacritic marks (mark/mkmk) */
+  [dir="rtl"],
+  [lang="ar"] {
+    font-family: "IBM Plex Sans Arabic", "Inter", system-ui, sans-serif;
+    letter-spacing: 0 !important;
+    word-spacing: normal !important;
+    text-rendering: auto;
+    font-feature-settings: normal;
+    font-kerning: normal;
+  }
+
+  code,
+  pre,
+  kbd,
+  .font-mono {
+    font-family: var(--buz-code-font);
+  }
+}
+
+/* Slim custom scrollbars driven by Buz Theme Contract v1.0 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--buz-scrollbar-thumb));
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--buz-scrollbar-thumb-hover));
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Responsive CSS Container Queries for Buz IDE panels (zero-collision at 900x600+) */
+.buz-header-container {
+  container-type: inline-size;
+  container-name: buz-header;
+}
+
+@container buz-header (max-width: 1080px) {
+  .buz-header-label-xl {
+    display: none;
+  }
+}
+
+@container buz-header (max-width: 960px) {
+  .buz-header-label-lg {
+    display: none;
+  }
+}
+
+@container buz-header (max-width: 840px) {
+  .buz-header-label-md {
+    display: none;
+  }
+}
+
+.buz-explorer-header {
+  container-type: inline-size;
+  container-name: buz-explorer;
+}
+
+@container buz-explorer (max-width: 175px) {
+  .buz-explorer-secondary {
+    display: none;
+  }
+}
+
+.buz-statusbar-container {
+  container-type: inline-size;
+  container-name: buz-statusbar;
+}
+
+@container buz-statusbar (max-width: 470px) {
+  .buz-status-secondary {
+    display: none;
+  }
+}
+
+@container buz-statusbar (max-width: 340px) {
+  .buz-status-tertiary {
+    display: none;
+  }
+}
+
+.buz-terminal-header {
+  container-type: inline-size;
+  container-name: buz-term;
+}
+
+@container buz-term (max-width: 330px) {
+  .buz-term-badge {
+    display: none;
+  }
+}
+
+.buz-chat-footer {
+  container-type: inline-size;
+  container-name: buz-chat-footer;
+}
+
+@container buz-chat-footer (max-width: 320px) {
+  .buz-chat-footer-inner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .buz-chat-model-slot {
+    width: 100%;
+    max-width: 100%;
+    flex: none;
+  }
+  .buz-chat-actions-row {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

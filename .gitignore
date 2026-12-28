@@ -1,0 +1,25 @@
+# Dependencies & Build Outputs
+development/node_modules/
+development/dist/
+development/dist-ssr/
+development/coverage/
+development/src-tauri/target/
+
+# User Local Config (never commit API keys or personal overrides)
+development/config.json
+config.json
+
+# Logs & OS Artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Environment & Private Key Safety Guard
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx

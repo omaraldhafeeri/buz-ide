@@ -1,0 +1,20 @@
+# Logs & OS
+logs
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Dependencies & Build outputs
+node_modules
+dist
+dist-ssr
+src-tauri/target
+
+# User local configuration (contains API keys & personal overrides)
+config.json
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+.idea
