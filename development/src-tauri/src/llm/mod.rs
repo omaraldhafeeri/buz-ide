@@ -131,7 +131,7 @@ impl LlmState {
 pub fn is_openai_compat_provider(provider_name: &str) -> bool {
     matches!(
         provider_name.trim().to_lowercase().as_str(),
-        "openrouter" | "groq" | "gemini" | "openai" | "deepseek" | "custom"
+        "openrouter" | "groq" | "gemini" | "openai" | "anthropic" | "deepseek" | "custom"
     )
 }
 
@@ -166,7 +166,7 @@ mod tests {
 
     #[test]
     fn identifies_openai_compat_and_creates_supported_providers() {
-        for name in ["openrouter", "Groq", " GEMINI ", "openai", "deepseek", "custom"] {
+        for name in ["openrouter", "Groq", " GEMINI ", "openai", "anthropic", "deepseek", "custom"] {
             assert!(is_openai_compat_provider(name), "expected {name} to be openai-compat");
         }
         assert!(!is_openai_compat_provider("ollama"));

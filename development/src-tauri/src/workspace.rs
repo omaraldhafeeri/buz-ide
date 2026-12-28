@@ -69,6 +69,7 @@ pub fn is_protected_workspace_path(rel_path: &Path) -> bool {
         };
         let lower = os_name.to_string_lossy().to_ascii_lowercase();
         if lower == ".git"
+            || lower == ".buz"
             || lower == ".env"
             || lower.starts_with(".env.")
             || lower.ends_with(".pem")

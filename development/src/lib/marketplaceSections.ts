@@ -4,7 +4,7 @@ import {
   formatCategoryLabel,
 } from "@/lib/extensions";
 
-export type MarketplaceCategoryFilter = "all" | "language" | "agent" | "tool";
+export type MarketplaceCategoryFilter = "all" | "language" | "agent" | "theme" | "tool";
 
 export type ExtensionSectionKind = "installed" | "builtin" | "marketplace";
 
@@ -47,6 +47,9 @@ export function getExtensionFilterBucket(
   const cat = (ext.category || "").trim().toLowerCase();
   if (cat === "agent" || (ext.contributes?.agentModes?.length ?? 0) > 0) {
     return "agent";
+  }
+  if (cat === "theme" || (ext.contributes?.themes?.length ?? 0) > 0) {
+    return "theme";
   }
   if (cat === "language") {
     return "language";

@@ -44,6 +44,7 @@ const CATEGORY_FILTERS: Array<{ id: MarketplaceCategoryFilter; label: string }> 
   { id: "all", label: "All" },
   { id: "language", label: "Languages" },
   { id: "agent", label: "Agents" },
+  { id: "theme", label: "Themes" },
   { id: "tool", label: "UI Tools" },
 ];
 

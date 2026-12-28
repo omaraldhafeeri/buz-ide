@@ -907,13 +907,7 @@ where
         ));
     }
 
-    if ext.id.is_empty()
-        || ext.id.contains("..")
-        || ext.id.contains('/')
-        || ext.id.contains('\\')
-    {
-        return Err(format!("Invalid extension id '{}'", ext.id));
-    }
+    validate_extension_id(&ext.id)?;
 
     let platform_key = current_platform_key();
     let artifact = ext.platforms.get(platform_key).ok_or_else(|| {
@@ -1356,7 +1350,8 @@ where
                     #[cfg(unix)]
                     if let Some(mode) = entry.unix_mode() {
                         use std::os::unix::fs::PermissionsExt;
-                        let _ = fs::set_permissions(&out_path, fs::Permissions::from_mode(mode));
+                        let safe_mode = mode & 0o0777;
+                        let _ = fs::set_permissions(&out_path, fs::Permissions::from_mode(safe_mode));
                     }
                 }
 
@@ -1444,6 +1439,25 @@ fn unpack_tar_stream<R: io::Read, F: Fn(u8)>(
     for entry_res in entries {
         check_cancelled(cancel_flag)?;
         let mut entry = entry_res.map_err(|e| format!("Corrupt tar entry: {e}"))?;
+        let entry_type = entry.header().entry_type();
+        if entry_type.is_symlink() || entry_type.is_hard_link() {
+            if let Ok(Some(link_target)) = entry.link_name() {
+                if link_target.is_absolute()
+                    || link_target
+                        .components()
+                        .any(|c| matches!(c, Component::ParentDir | Component::RootDir | Component::Prefix(_)))
+                {
+                    return Err(format!(
+                        "Unsafe tar link target rejected: '{}'",
+                        link_target.display()
+                    ));
+                }
+            } else {
+                continue;
+            }
+        } else if !entry_type.is_file() && !entry_type.is_dir() {
+            continue;
+        }
         let raw_path = entry
             .path()
             .map_err(|e| format!("Invalid tar entry path: {e}"))?
@@ -1472,41 +1486,46 @@ fn unpack_tar_stream<R: io::Read, F: Fn(u8)>(
 
 /// Registers `bin_dir` in the current user's PATH without requiring Admin/sudo privileges.
 fn register_user_path(bin_dir: &Path) -> Result<(), String> {
-    let dir_str = bin_dir.to_string_lossy();
     #[cfg(not(target_os = "windows"))]
     {
+        let dir_str = bin_dir.to_string_lossy();
         if let Some(home) = std::env::var_os("HOME") {
-            let profile = PathBuf::from(home).join(".profile");
+            let home_path = PathBuf::from(home);
+            let mut profiles = vec![home_path.join(".profile")];
+            if cfg!(target_os = "macos") {
+                profiles.push(home_path.join(".zprofile"));
+            }
             let line = format!("export PATH=\"{dir_str}:$PATH\" # buz-ide-toolchain\n");
-            let existing = fs::read_to_string(&profile).unwrap_or_default();
-            if !existing.contains(&*dir_str) {
-                let mut updated = existing;
-                if !updated.is_empty() && !updated.ends_with('\n') {
-                    updated.push('\n');
+            for profile in profiles {
+                let existing = fs::read_to_string(&profile).unwrap_or_default();
+                if !existing.contains(&*dir_str) {
+                    let mut updated = existing;
+                    if !updated.is_empty() && !updated.ends_with('\n') {
+                        updated.push('\n');
+                    }
+                    updated.push_str(&line);
+                    let _ = fs::write(&profile, updated);
                 }
-                updated.push_str(&line);
-                let _ = fs::write(&profile, updated);
             }
         }
         Ok(())
     }
     #[cfg(target_os = "windows")]
     {
-        let ps = format!(
-            "$p=[Environment]::GetEnvironmentVariable('Path','User'); if ($p -notlike '*{dir_str}*') {{ [Environment]::SetEnvironmentVariable('Path', \"{dir_str};$p\", 'User') }}"
-        );
+        let ps = "$bin = $env:BUZ_TOOLCHAIN_BIN; if (-not $bin) { exit 0 }; $p = [Environment]::GetEnvironmentVariable('Path', 'User'); $parts = @(if ($p) { $p -split ';' | Where-Object { $_ -ne '' } }); if (-not ($parts | Where-Object { $_.TrimEnd('\\') -ieq $bin.TrimEnd('\\') })) { $next = if ($p -and $p.Trim() -ne '') { $bin + ';' + $p } else { $bin }; [Environment]::SetEnvironmentVariable('Path', $next, 'User') }";
         let mut cmd = Command::new("powershell.exe");
         configure_background_command(&mut cmd);
-        let _ = cmd.args(["-NoProfile", "-Command", &ps]).status();
+        let _ = cmd
+            .env("BUZ_TOOLCHAIN_BIN", bin_dir)
+            .args(["-NoProfile", "-NonInteractive", "-Command", ps])
+            .status();
         Ok(())
     }
 }
 
 /// Removes an isolated toolchain installation cleanly.
 pub fn uninstall_extension(id: &str, toolchains_root: &Path) -> Result<(), String> {
-    if id.is_empty() || id.contains("..") || id.contains('/') || id.contains('\\') {
-        return Err(format!("Invalid extension id '{id}'"));
-    }
+    validate_extension_id(id)?;
     let target_dir = toolchains_root.join(id);
     if target_dir.exists() {
         fs::remove_dir_all(&target_dir)
@@ -1529,10 +1548,12 @@ pub fn default_extension_settings_path() -> PathBuf {
 
 pub fn validate_extension_id(id: &str) -> Result<(), String> {
     if id.is_empty()
+        || id == "."
         || id.len() > 128
         || id.contains("..")
         || id.contains('/')
         || id.contains('\\')
+        || matches!(id.as_bytes().first(), Some(b) if !b.is_ascii_alphanumeric())
         || !id
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_' || c == '.')

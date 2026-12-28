@@ -52,6 +52,7 @@ export default function App() {
     saveAllDirtyFiles,
     autoSaveDirtyFiles,
     selectSidebarView,
+    toggleTerminal,
     splitEditor,
     focusGroup,
   } = useWorkspaceStore();
@@ -241,6 +242,9 @@ export default function App() {
       if (!e.shiftKey && (key === "," || e.code === "Comma")) {
         e.preventDefault();
         toggleSettings();
+      } else if (!e.shiftKey && (e.key === "`" || e.code === "Backquote")) {
+        e.preventDefault();
+        toggleTerminal();
       } else if (e.shiftKey && (key === "e" || e.code === "KeyE")) {
         e.preventDefault();
         selectSidebarView("explorer");
@@ -341,6 +345,7 @@ export default function App() {
     saveActiveFile,
     saveAllDirtyFiles,
     selectSidebarView,
+    toggleTerminal,
     splitEditor,
     focusGroup,
     toggleSettings,

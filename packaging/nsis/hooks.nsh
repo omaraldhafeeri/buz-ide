@@ -25,18 +25,11 @@
   FileWrite $0 'start "" "$INSTDIR\buz-ide.exe" %*$\r$\n'
   FileClose $0
 
-  ; Append $INSTDIR\bin to User PATH if not already present
-  ReadRegStr $1 HKCU "Environment" "Path"
-  StrCmp $1 "" 0 +3
-    WriteRegExpandStr HKCU "Environment" "Path" "$INSTDIR\bin"
-    Goto _buz_path_done
-  Push $1
-  Push "$INSTDIR\bin"
-  Call _BuzStrContains
-  Pop $2
-  StrCmp $2 "" 0 _buz_path_done
-    WriteRegExpandStr HKCU "Environment" "Path" "$1;$INSTDIR\bin"
-  _buz_path_done:
+  ; Append $INSTDIR\bin to User PATH safely via PowerShell (avoids NSIS 1024-byte ReadRegStr truncation wipe)
+  System::Call 'Kernel32::SetEnvironmentVariable(t "BUZ_NSIS_BIN", t "$INSTDIR\bin") i.r0'
+  nsExec::ExecToStack 'powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -Command "$$b = $$env:BUZ_NSIS_BIN; if (-not $$b) { exit 0 }; $$c = [Environment]::GetEnvironmentVariable([char]80+[char]97+[char]116+[char]104, [char]85+[char]115+[char]101+[char]114); $$hit = $$false; if ($$c) { foreach ($$p in ($$c -split [char]59)) { if ($$p.Trim().TrimEnd([char]92) -ieq $$b.Trim().TrimEnd([char]92)) { $$hit = $$true } } }; if (-not $$hit) { $$n = if ($$c -and $$c.Trim()) { $$c + [char]59 + $$b } else { $$b }; [Environment]::SetEnvironmentVariable([char]80+[char]97+[char]116+[char]104, $$n, [char]85+[char]115+[char]101+[char]114) }"'
+  Pop $0
+  Pop $1
   SendMessage ${HWND_BROADCAST} ${WM_WININICHANGE} 0 "STR:Environment" /TIMEOUT=2000
 !macroend
 
@@ -46,32 +39,9 @@
   DeleteRegKey HKCU "Software\Classes\Directory\Background\shell\BuzIDE"
   Delete "$INSTDIR\bin\buz.cmd"
   RMDir "$INSTDIR\bin"
+  System::Call 'Kernel32::SetEnvironmentVariable(t "BUZ_NSIS_BIN", t "$INSTDIR\bin") i.r0'
+  nsExec::ExecToStack 'powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -Command "$$b = $$env:BUZ_NSIS_BIN; if (-not $$b) { exit 0 }; $$c = [Environment]::GetEnvironmentVariable([char]80+[char]97+[char]116+[char]104, [char]85+[char]115+[char]101+[char]114); if ($$c) { $$keep = @(foreach ($$p in ($$c -split [char]59)) { if ($$p.Trim() -and ($$p.Trim().TrimEnd([char]92) -ine $$b.Trim().TrimEnd([char]92))) { $$p } }); $$f = $$keep -join [char]59; if ($$f -ne $$c) { [Environment]::SetEnvironmentVariable([char]80+[char]97+[char]116+[char]104, $$f, [char]85+[char]115+[char]101+[char]114) } }"'
+  Pop $0
+  Pop $1
+  SendMessage ${HWND_BROADCAST} ${WM_WININICHANGE} 0 "STR:Environment" /TIMEOUT=2000
 !macroend
-
-Function _BuzStrContains
-  Exch $R1 ; needle
-  Exch
-  Exch $R2 ; haystack
-  Push $R3
-  Push $R4
-  Push $R5
-  StrLen $R3 $R1
-  StrCpy $R4 0
-  _loop:
-    StrCpy $R5 $R2 $R3 $R4
-    StrCmp $R5 "" _notfound
-    StrCmp $R5 $R1 _found
-    IntOp $R4 $R4 + 1
-    Goto _loop
-  _found:
-    StrCpy $R1 "1"
-    Goto _done
-  _notfound:
-    StrCpy $R1 ""
-  _done:
-  Pop $R5
-  Pop $R4
-  Pop $R3
-  Pop $R2
-  Exch $R1
-FunctionEnd

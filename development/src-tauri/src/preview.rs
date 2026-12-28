@@ -268,8 +268,8 @@ async fn handle_connection(
     let method = parts.next().unwrap_or("");
     let raw_target = parts.next().unwrap_or("/");
 
-    // Validate Host header against DNS rebinding
-    let mut host_ok = true;
+    // Validate Host header against DNS rebinding (exact loopback hostname match required)
+    let mut host_ok = false;
     for line in lines {
         if line.is_empty() {
             break;
@@ -277,9 +277,21 @@ async fn handle_connection(
         if let Some((k, v)) = line.split_once(':') {
             if k.eq_ignore_ascii_case("host") {
                 let h = v.trim().to_ascii_lowercase();
-                host_ok = h.starts_with("127.0.0.1")
-                    || h.starts_with("localhost")
-                    || h.starts_with("[::1]");
+                host_ok = if let Some(rest) = h.strip_prefix("[::1]") {
+                    rest.is_empty()
+                        || rest
+                            .strip_prefix(':')
+                            .is_some_and(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit()))
+                } else {
+                    let (host_only, port_ok) = match h.split_once(':') {
+                        Some((host_part, port_part)) => (
+                            host_part,
+                            !port_part.is_empty() && port_part.chars().all(|c| c.is_ascii_digit()),
+                        ),
+                        None => (h.as_str(), true),
+                    };
+                    port_ok && (host_only == "127.0.0.1" || host_only == "localhost")
+                };
             }
         }
     }
@@ -353,7 +365,7 @@ async fn handle_connection(
         root.join(rel_str)
     };
 
-    let Ok((resolved, _)) = resolve_inside_workspace(&root, &candidate, true) else {
+    let Ok((resolved, _)) = resolve_inside_workspace(&root, &candidate, false) else {
         return write_simple_response(&mut stream, "403 Forbidden", "text/plain", b"Access Denied").await;
     };
 
@@ -678,13 +690,20 @@ mod tests {
         assert!(head_resp.starts_with("HTTP/1.1 200 OK"));
         assert!(!head_resp.contains("color: red"));
 
-        // DNS rebinding guard blocks untrusted Host header
+        // DNS rebinding guard blocks untrusted Host header and prefix-spoofed hosts
         let bad_host = send_raw_http(
             info.port,
             "GET /index.html HTTP/1.1\r\nHost: evil.example.com\r\n\r\n",
         )
         .await;
         assert!(bad_host.starts_with("HTTP/1.1 403 Forbidden"));
+
+        let spoofed_host = send_raw_http(
+            info.port,
+            "GET /index.html HTTP/1.1\r\nHost: localhost.evil.example.com:5500\r\n\r\n",
+        )
+        .await;
+        assert!(spoofed_host.starts_with("HTTP/1.1 403 Forbidden"));
 
         // Non-GET/HEAD rejected with 405
         let bad_method = send_raw_http(
@@ -695,6 +714,13 @@ mod tests {
         assert!(bad_method.starts_with("HTTP/1.1 405 Method Not Allowed"));
 
         // Secret .env and traversal blocked with 403
+        let dotenv_resp = send_raw_http(
+            info.port,
+            &format!("GET /.env HTTP/1.1\r\nHost: 127.0.0.1:{}\r\n\r\n", info.port),
+        )
+        .await;
+        assert!(dotenv_resp.starts_with("HTTP/1.1 403 Forbidden"));
+
         let secret_resp = send_raw_http(
             info.port,
             &format!("GET /../../etc/passwd HTTP/1.1\r\nHost: 127.0.0.1:{}\r\n\r\n", info.port),

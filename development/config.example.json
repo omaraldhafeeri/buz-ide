@@ -61,7 +61,8 @@
       "static.rust-lang.org",
       "adoptium.net",
       "api.adoptium.net",
-      "llvm.org"
+      "llvm.org",
+      "nodejs.org"
     ]
   }
 }

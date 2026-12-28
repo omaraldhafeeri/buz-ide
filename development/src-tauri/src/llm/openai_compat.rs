@@ -20,6 +20,8 @@ struct OpenAiChatRequest<'a> {
     temperature: f32,
     stream: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
+    max_tokens: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     stream_options: Option<OpenAiStreamOptions>,
 }
 
@@ -131,16 +133,26 @@ impl OpenAiCompatProvider {
     fn apply_headers(
         req: reqwest::RequestBuilder,
         provider: &str,
+        base_url: &str,
         api_key: &str,
     ) -> reqwest::RequestBuilder {
         let mut builder = req;
-        if !api_key.trim().is_empty() {
-            builder = builder.bearer_auth(api_key.trim());
+        let trimmed_key = api_key.trim();
+        if !trimmed_key.is_empty() {
+            builder = builder.bearer_auth(trimmed_key);
         }
         if provider.trim().eq_ignore_ascii_case("openrouter") {
             builder = builder
-                .header("HTTP-Referer", "https://buz-ide.dev")
+                .header("HTTP-Referer", "https://buz.omaraldhafeeri.workers.dev")
                 .header("X-Title", "Buz IDE");
+        }
+        if provider.trim().eq_ignore_ascii_case("anthropic")
+            || base_url.to_ascii_lowercase().contains("api.anthropic.com")
+        {
+            builder = builder.header("anthropic-version", "2023-06-01");
+            if !trimmed_key.is_empty() {
+                builder = builder.header("x-api-key", trimmed_key);
+            }
         }
         builder
     }
@@ -154,7 +166,7 @@ impl OpenAiCompatProvider {
         api_key: &str,
     ) -> Result<(Vec<String>, HashMap<String, u32>), LlmError> {
         let endpoint = format!("{}/models", base_url.trim_end_matches('/'));
-        let req = Self::apply_headers(self.client.get(&endpoint), provider, api_key)
+        let req = Self::apply_headers(self.client.get(&endpoint), provider, base_url, api_key)
             .timeout(Duration::from_secs(8));
 
         let resp = req.send().await.map_err(|e| {
@@ -292,14 +304,22 @@ impl LlmProvider for OpenAiCompatProvider {
             let endpoint = format!("{}/chat/completions", config.base_url.trim_end_matches('/'));
             let wire_model = normalize_model_for_wire(&config.provider, &config.base_url, &config.model);
 
-            // OpenRouter always returns usage automatically; for other OpenAI-compat providers,
+            // OpenRouter & Anthropic handle usage natively; for other OpenAI-compat providers,
             // request `stream_options.include_usage = true` with automatic 400 fallback.
-            let request_stream_options = !config.provider.trim().eq_ignore_ascii_case("openrouter");
+            let is_anthropic = config.provider.trim().eq_ignore_ascii_case("anthropic")
+                || config
+                    .base_url
+                    .to_ascii_lowercase()
+                    .contains("api.anthropic.com");
+            let request_stream_options =
+                !config.provider.trim().eq_ignore_ascii_case("openrouter") && !is_anthropic;
+            let max_tokens = if is_anthropic { Some(4096) } else { None };
             let payload = OpenAiChatRequest {
                 model: &wire_model,
                 messages,
                 temperature: config.temperature,
                 stream: true,
+                max_tokens,
                 stream_options: if request_stream_options {
                     Some(OpenAiStreamOptions {
                         include_usage: true,
@@ -312,6 +332,7 @@ impl LlmProvider for OpenAiCompatProvider {
             let mut resp = Self::apply_headers(
                 self.client.post(&endpoint).json(&payload),
                 &config.provider,
+                &config.base_url,
                 &config.api_key,
             )
             .send()
@@ -333,11 +354,13 @@ impl LlmProvider for OpenAiCompatProvider {
                         messages,
                         temperature: config.temperature,
                         stream: true,
+                        max_tokens,
                         stream_options: None,
                     };
                     resp = Self::apply_headers(
                         self.client.post(&endpoint).json(&fallback_payload),
                         &config.provider,
+                        &config.base_url,
                         &config.api_key,
                     )
                     .send()

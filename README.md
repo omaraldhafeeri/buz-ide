@@ -14,7 +14,7 @@
 <br />
 Designed for developers who want native performance, local-first AI privacy, exact context telemetry, and clean modular tooling — without Electron's memory overhead.
 
-[Download Latest Release](https://github.com/omaraldhafeeri/buz-ide/releases) · [Why Buz IDE](#-why-buz-ide) · [Platform Support](#-platform-support) · [Windows SmartScreen Guide](#-windows-smartscreen-notice) · [Build from Source](#-develop--build-from-source)
+[Official Website](https://buz.omaraldhafeeri.workers.dev/) · [Download Latest Release](https://github.com/omaraldhafeeri/buz-ide/releases) · [Why Buz IDE](#-why-buz-ide) · [Platform Support](#-platform-support) · [Windows SmartScreen Guide](#-windows-smartscreen-notice) · [X (@justiosa)](https://x.com/justiosa)
 
 **Languages:** English · [العربية](./README.ar.md)
 
@@ -29,7 +29,7 @@ Most modern AI code editors fork Electron and Chromium, consuming hundreds of me
 - **Exact Context Telemetry & 2-Tier Session Compaction** — Live speedometer context meter anchored to exact provider token counts (with cache-hit tracking), plus one-click structured compaction with optional focus notes and 1-click Undo.
 - **Full Developer Workflow Built In** — Integrated **LSP** code intelligence, **DAP** debugging (including C/C++ GDB terminal attach), **MCP** tool client, split editor, integrated terminal, Git diff & staging panel, and live preview.
 - **Zero-Trust Modular Extensions** — Install sandboxed language toolchains (Python, Rust, Go, Java, Node.js, C/C++), themes, AI agents, and MCP tool packs from [`buz-extensions`](https://github.com/omaraldhafeeri/buz-extensions) — every download is verified by **SHA-256** with zero install scripts.
-- **First-Class English & Arabic Support** — Full bilingual UI plus a dedicated **RTL Terminal Overlay** so Arabic text renders cleanly in the integrated terminal.
+- **First-Class English & Arabic Support** — Bilingual AI chat, context meter, and task panels alongside a dedicated **RTL Terminal Overlay** so Arabic text renders cleanly in the integrated terminal.
 
 <div align="center">
 <img src="./docs/assets/buz-ide-preview.png" alt="Buz IDE Workspace Preview" width="100%" />
@@ -163,10 +163,11 @@ Compiled installers are output under `development/src-tauri/target/release/bundl
 | --- | --- |
 | **[`buz-ide`](https://github.com/omaraldhafeeri/buz-ide)** | Core desktop IDE & terminal install scripts (this repository) |
 | **[`buz-extensions`](https://github.com/omaraldhafeeri/buz-extensions)** | Official Zero-Trust SHA-256 registry for language packs, themes, agents, and MCP tools |
-| **[`buz-website`](https://github.com/omaraldhafeeri/buz-website)** | Official website, live GitHub Releases downloads, theme preview, and extensions directory |
+| **[Official Website](https://buz.omaraldhafeeri.workers.dev/)** | Live GitHub Releases downloads, interactive theme previews, docs, and Zero-Trust extensions directory |
 
-## Security & License
+## Community, Security & License
 
+- **Updates on X:** Follow [@justiosa](https://x.com/justiosa) for release notes and progress updates.
 - **Security:** Found a vulnerability? Please report it privately via [SECURITY.md](./SECURITY.md).
 - **License:** Released under the **[MIT License](./LICENSE)**.
 

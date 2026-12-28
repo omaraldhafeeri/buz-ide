@@ -664,21 +664,23 @@ pub fn coder_tool_definitions(permission: AgentPermission, mcp_tools: &[McpToolI
         }));
     }
 
-    for mcp_tool in mcp_tools {
-        let wire_name = mcp_tool_wire_name(&mcp_tool.server_id, &mcp_tool.name);
-        let desc = if mcp_tool.description.trim().is_empty() {
-            format!("[MCP: {}] Execute tool '{}'", mcp_tool.server_id, mcp_tool.name)
-        } else {
-            format!("[MCP: {}] {}", mcp_tool.server_id, mcp_tool.description.trim())
-        };
-        tools.push(json!({
-            "type": "function",
-            "function": {
-                "name": wire_name,
-                "description": desc,
-                "parameters": mcp_tool.input_schema,
-            }
-        }));
+    if permission != AgentPermission::ReadOnly {
+        for mcp_tool in mcp_tools {
+            let wire_name = mcp_tool_wire_name(&mcp_tool.server_id, &mcp_tool.name);
+            let desc = if mcp_tool.description.trim().is_empty() {
+                format!("[MCP: {}] Execute tool '{}'", mcp_tool.server_id, mcp_tool.name)
+            } else {
+                format!("[MCP: {}] {}", mcp_tool.server_id, mcp_tool.description.trim())
+            };
+            tools.push(json!({
+                "type": "function",
+                "function": {
+                    "name": wire_name,
+                    "description": desc,
+                    "parameters": mcp_tool.input_schema,
+                }
+            }));
+        }
     }
 
     Value::Array(tools)
@@ -1300,12 +1302,18 @@ pub fn validate_workspace_command(command: &str) -> Result<(), String> {
         "shutdown", "reboot", "reg delete", "reg add", "set-executionpolicy",
         "powershell", "pwsh", "cmd /c", "cmd.exe", "wsl", "mshta", "certutil", "bitsadmin",
         "invoke-expression", "invoke-webrequest", "iex ", "curl ", "wget ",
-        "start ", "explorer ", "runas", "sudo ", "mklink", "ln -s",
+        "start /", "explorer ", "runas", "sudo ", "mklink", "ln -s",
         "%userprofile%", "%windir%", "%appdata%", "%localappdata%", "%systemroot%",
         "%homepath%", "%homedrive%", "%programfiles%", "$env:", "$home", "${home}",
         "/etc/", "/root/", "/home/", "/usr/", "/var/", "/tmp/", "/proc/", "/sys/", "/opt/", "/bin/", "/sbin/", "/dev/",
-        ".git/", ".git\\", ".env", "id_rsa", "id_ed25519", ".pem", ".key", ".pfx", ".p12",
+        ".git/", ".git\\", ".buz/", ".buz\\", ".env", "id_rsa", "id_ed25519", ".pem", ".key", ".pfx", ".p12",
     ];
+    if lower.starts_with("start ") {
+        return Err(
+            "Command blocked by workspace sandbox security policy (launching external windows via 'start' is forbidden)."
+                .into(),
+        );
+    }
     for pat in BLOCKED_SUBSTRINGS {
         if lower.contains(pat) {
             return Err(format!(
@@ -1336,6 +1344,7 @@ async fn tool_run_command(root: &Path, command: &str) -> Result<String, String> 
     };
 
     cmd.current_dir(root)
+        .kill_on_drop(true)
         .env("GIT_TERMINAL_PROMPT", "0")
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped());
@@ -1410,7 +1419,9 @@ async fn call_openai_compat_with_tools(
 ) -> Result<ToolTurnResponse, LlmError> {
     let endpoint = format!("{}/chat/completions", cfg.base_url.trim_end_matches('/'));
     let wire_model = normalize_model_for_wire(&cfg.provider, &cfg.base_url, &cfg.model);
-    let body = json!({
+    let is_anthropic = cfg.provider.trim().eq_ignore_ascii_case("anthropic")
+        || cfg.base_url.to_ascii_lowercase().contains("api.anthropic.com");
+    let mut body = json!({
         "model": wire_model,
         "messages": messages,
         "tools": tools,
@@ -1418,15 +1429,25 @@ async fn call_openai_compat_with_tools(
         "temperature": cfg.temperature,
         "stream": false
     });
+    if is_anthropic {
+        body["max_tokens"] = json!(4096);
+    }
 
     let mut req = client.post(&endpoint).json(&body);
-    if !cfg.api_key.trim().is_empty() {
-        req = req.bearer_auth(cfg.api_key.trim());
+    let trimmed_key = cfg.api_key.trim();
+    if !trimmed_key.is_empty() {
+        req = req.bearer_auth(trimmed_key);
     }
     if cfg.provider.trim().eq_ignore_ascii_case("openrouter") {
         req = req
-            .header("HTTP-Referer", "https://buz-ide.dev")
+            .header("HTTP-Referer", "https://buz.omaraldhafeeri.workers.dev")
             .header("X-Title", "Buz IDE");
+    }
+    if is_anthropic {
+        req = req.header("anthropic-version", "2023-06-01");
+        if !trimmed_key.is_empty() {
+            req = req.header("x-api-key", trimmed_key);
+        }
     }
 
     let resp = req.send().await.map_err(|e| {
@@ -1975,22 +1996,74 @@ pub async fn run_coder_agent(
                 }
                 unknown => {
                     if let Some((srv, tool_name)) = parse_mcp_tool_wire_name(unknown) {
-                        let state_clone = mcp_state.clone();
-                        let args_clone = call.arguments.clone();
-                        match tokio::task::spawn_blocking(move || {
-                            state_clone.call_tool(&srv, &tool_name, args_clone)
-                        })
-                        .await
-                        {
-                            Ok(Ok(res)) => {
-                                if res.ok {
-                                    Ok(res.content)
-                                } else {
-                                    Err(format!("MCP tool error: {}", res.content))
+                        if permission == AgentPermission::ReadOnly {
+                            Err("MCP tools are disabled in Read-Only permission mode.".into())
+                        } else {
+                            let approved = if permission == AgentPermission::FullAccess {
+                                true
+                            } else {
+                                edit_counter += 1;
+                                let edit_id = format!("{request_id}-mcp-{edit_counter}");
+                                let rx = approvals.register(request_id, &edit_id);
+                                let pretty_args = serde_json::to_string_pretty(&call.arguments)
+                                    .unwrap_or_else(|_| call.arguments.to_string());
+                                let _ = app.emit(
+                                    "agent://edit",
+                                    AgentEditEvent {
+                                        request_id: request_id.to_string(),
+                                        id: edit_id.clone(),
+                                        path: format!("mcp://{srv}/{tool_name}"),
+                                        is_new_file: false,
+                                        summary: format!("Run MCP tool '{tool_name}' on server '{srv}'"),
+                                        diff: format!("@@ MCP Tool Call @@\n+ Server: {srv}\n+ Tool: {tool_name}\n+ Arguments:\n{pretty_args}"),
+                                        new_content: pretty_args,
+                                        auto_applied: false,
+                                        action_kind: "command".into(),
+                                    },
+                                );
+                                let _ = app.emit(
+                                    "agent://step",
+                                    AgentStepEvent {
+                                        request_id: request_id.to_string(),
+                                        step_id: step_id.clone(),
+                                        tool: call.name.clone(),
+                                        label: format!("Waiting for approval: {srv}/{tool_name}"),
+                                        status: "waiting".into(),
+                                        detail: Some(format!("{srv}/{tool_name}")),
+                                        input_brief: input_brief.clone(),
+                                        output_brief: None,
+                                    },
+                                );
+                                let decision = wait_for_approval(rx, &cancel_flag).await;
+                                approvals.cleanup(&edit_id);
+                                match decision {
+                                    Some(d) => matches!(d, EditDecision::Approve),
+                                    None => {
+                                        return Ok((String::new(), touched_files, last_turn_usage));
+                                    }
+                                }
+                            };
+                            if !approved {
+                                Err(format!("User rejected MCP tool call '{srv}/{tool_name}'."))
+                            } else {
+                                let state_clone = mcp_state.clone();
+                                let args_clone = call.arguments.clone();
+                                match tokio::task::spawn_blocking(move || {
+                                    state_clone.call_tool(&srv, &tool_name, args_clone)
+                                })
+                                .await
+                                {
+                                    Ok(Ok(res)) => {
+                                        if res.ok {
+                                            Ok(res.content)
+                                        } else {
+                                            Err(format!("MCP tool error: {}", res.content))
+                                        }
+                                    }
+                                    Ok(Err(e)) => Err(e),
+                                    Err(e) => Err(format!("MCP task join error: {e}")),
                                 }
                             }
-                            Ok(Err(e)) => Err(e),
-                            Err(e) => Err(format!("MCP task join error: {e}")),
                         }
                     } else {
                         Err(format!(

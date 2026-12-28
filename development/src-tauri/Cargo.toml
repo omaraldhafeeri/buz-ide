@@ -1,7 +1,7 @@
 [package]
 name = "buz-ide"
 version = "0.1.0"
-description = "Buz IDE — Lightweight Educational AI-Guided Code Editor"
+description = "Buz IDE — Fast, Lightweight AI-Native Desktop IDE Built with Rust and Tauri v2"
 authors = ["Omar Aldhafeeri"]
 edition = "2021"
 

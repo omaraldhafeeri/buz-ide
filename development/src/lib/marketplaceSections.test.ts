@@ -143,9 +143,11 @@ describe("marketplaceSections", () => {
     expect(filterByMarketplaceCategory(all, "agent").map((e) => e.id)).toEqual([
       "buz-subagent-orchestrator",
     ]);
+    expect(filterByMarketplaceCategory(all, "theme").map((e) => e.id)).toEqual([
+      "buz-quick-theme",
+    ]);
     expect(filterByMarketplaceCategory(all, "tool").map((e) => e.id)).toEqual([
       "buz-live-preview",
-      "buz-quick-theme",
     ]);
 
     expect(getExtensionTypeBadge(LIVE_PREVIEW)).toBe("UI Tool");

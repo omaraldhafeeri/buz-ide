@@ -142,6 +142,7 @@ export const FALLBACK_CONFIG: AppConfig = {
       "adoptium.net",
       "api.adoptium.net",
       "llvm.org",
+      "nodejs.org",
     ],
   },
 };

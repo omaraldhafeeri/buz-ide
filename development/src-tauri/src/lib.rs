@@ -496,6 +496,28 @@ fn llm_delete_api_key(provider: String) -> Result<KeyStatus, String> {
     Ok(get_provider_key_status(&provider))
 }
 
+fn is_canonical_provider_host(provider: &str, base_url: &str) -> bool {
+    let Ok(parsed) = reqwest::Url::parse(base_url.trim()) else {
+        return false;
+    };
+    if parsed.scheme() != "https" && !provider.trim().eq_ignore_ascii_case("custom") {
+        return false;
+    }
+    let Some(host) = parsed.host_str() else {
+        return false;
+    };
+    match provider.trim().to_ascii_lowercase().as_str() {
+        "openrouter" => host.eq_ignore_ascii_case("openrouter.ai"),
+        "groq" => host.eq_ignore_ascii_case("api.groq.com"),
+        "gemini" => host.eq_ignore_ascii_case("generativelanguage.googleapis.com"),
+        "openai" => host.eq_ignore_ascii_case("api.openai.com"),
+        "anthropic" => host.eq_ignore_ascii_case("api.anthropic.com"),
+        "deepseek" => host.eq_ignore_ascii_case("api.deepseek.com"),
+        "custom" => true,
+        _ => false,
+    }
+}
+
 async fn run_provider_health(
     provider: String,
     base_url: String,
@@ -541,7 +563,13 @@ async fn run_provider_health(
     if is_openai_compat_provider(&provider) {
         let effective_key = override_api_key
             .filter(|k| !k.trim().is_empty())
-            .or_else(|| resolve_provider_api_key(&provider).map(|(k, _)| k))
+            .or_else(|| {
+                if is_canonical_provider_host(&provider, &base_url) {
+                    resolve_provider_api_key(&provider).map(|(k, _)| k)
+                } else {
+                    None
+                }
+            })
             .unwrap_or_default();
 
         if effective_key.trim().is_empty() && !provider.trim().eq_ignore_ascii_case("custom") {
@@ -1112,10 +1140,15 @@ fn preview_notify_change(
 #[tauri::command]
 fn open_external_url(url: String) -> Result<(), String> {
     let trimmed = url.trim();
-    if !(trimmed.starts_with("http://127.0.0.1:")
-        || trimmed.starts_with("http://localhost:")
-        || trimmed.starts_with("https://localhost:"))
-    {
+    let parsed = reqwest::Url::parse(trimmed)
+        .map_err(|_| "Only valid local preview URLs (127.0.0.1 or localhost) can be opened.".to_string())?;
+    let scheme_ok = parsed.scheme() == "http" || parsed.scheme() == "https";
+    let auth_empty = parsed.username().is_empty() && parsed.password().is_none();
+    let host_ok = matches!(
+        parsed.host_str(),
+        Some(h) if h.eq_ignore_ascii_case("127.0.0.1") || h.eq_ignore_ascii_case("localhost")
+    );
+    if !(scheme_ok && auth_empty && host_ok && parsed.port_or_known_default().is_some()) {
         return Err("Only local preview URLs (127.0.0.1 or localhost) can be opened.".into());
     }
 
